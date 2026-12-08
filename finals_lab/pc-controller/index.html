@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171e19">
+  <title>Door</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="bench">
+    <div class="frame">
+      <a id="door" class="panel">
+        <canvas id="screen" width="720" height="1280" aria-label="Door"></canvas>
+        <span class="mask" aria-hidden="true"></span>
+      </a>
+    </div>
+    <form id="operator">
+      <label for="place">Destination</label>
+      <textarea id="place" name="destination" rows="3" maxlength="12000" required></textarea>
+      <button id="confirm" disabled>Confirm</button>
+      <span id="generation-status" role="status"></span>
+    </form>
+    <a class="compare-link" href="/room">Open Atlas room</a>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

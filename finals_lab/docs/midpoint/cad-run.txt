@@ -1,0 +1,29 @@
+Anywhere Door / Blender digital checks
+Blender 5.1.1
+MODEL  Controller & power / Pi 4 Model B | 85 x 56 PCB, Pi 4 passive heatsink, Pi supply, 5V lighting inlet, 5V motor inlet
+MODEL  Display / Hosyond module envelope, 01 Display FPC (15-way to 15-way, 176.9 mm), 02 LCD power
+MODEL  Inputs / Piezo knock pickup, Protected piezo comparator, Reed contact, Door magnet, Latch limit switch
+MODEL  Latch / PCA9685 driver, Miuzei MG90S | case envelope, Servo horn envelope, Retracting bolt
+MODEL  Lighting / 74AHCT125 buffer carrier, Six-pixel light strip, APA102 pixel, APA102 pixel.001, APA102 pixel.002, APA102 pixel.003, APA102 pixel.004, APA102 pixel.005
+MODEL  Audio / USB microphone envelope, USB powered speaker envelope
+MODEL  NFC / ELECHOUSE PN5321 MINI, Ferrite antenna 25 x 10, Passive Type 2 inlay
+PASS   Swing / 32 poses to 85 degrees / 0 intersections
+PASS   Routing / 31 modeled cable runs clear the six printed enclosures
+PASS   Sightlines / 45 angle and door-pose combinations / 0 exposed hardware samples
+PASS   Header / 5 latch positions / 657 pairs per position / 0 overlaps above 0.01 mm3
+PASS   Screen seat, rear loading paths and servo extension clearance
+PASS   door-leaf.stl / closed, connected mesh with positive volume
+PASS   door-frame.stl / closed, connected mesh with positive volume
+PASS   frame-back.stl / closed, connected mesh with positive volume
+PASS   inner-door-tap-panel.stl / closed, connected mesh with positive volume
+PASS   water-plinth.stl / closed, connected mesh with positive volume
+PASS   water-deck.stl / closed, connected mesh with positive volume
+PASS   door-sill.stl / closed, connected mesh with positive volume
+PASS   pump-house.stl / closed, connected mesh with positive volume
+PASS   pump-house-cap.stl / closed, connected mesh with positive volume
+PASS   ribbon-channel.stl / closed, connected mesh with positive volume
+PASS   door-strike.stl / closed, connected mesh with positive volume
+PASS   tap-panel-backing.stl / closed, connected mesh with positive volume
+PASS   opal-light-insert.stl / closed, connected mesh with positive volume
+PASS   13 archived STLs match the 13 tested files
+Scope  Digital geometry only. Electrical operation and print fit require a bench test.

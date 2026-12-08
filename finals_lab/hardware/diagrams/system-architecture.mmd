@@ -1,0 +1,10 @@
+flowchart LR
+  TOF[Approach sensor] --> PI[Pi exhibit controller]
+  SW[Piezo and reed switch] --> PI
+  MIC[Microphone] --> STT[Vosk] --> MATCH[24 emotion descriptions] --> PI
+  PC[PC authors room films and keepsakes] --> PACK[Stage reveal and timed QR] --> FILMS[(24 local films)]
+  FILMS --> PLAYER[mpv portrait playback]
+  PI <--> PLAYER
+  PI --> AUDIO[Speaker]
+  PLAYER --> DISPLAY[Hosyond DSI screen]
+  DISPLAY -->|Scan QR| PHONE[Phone opens room page or GIF]

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winter garden · Generator comparison</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .comparison{max-width:900px;margin:auto;padding:24px clamp(16px,4vw,48px) 48px}
+    .comparison h1{font:normal clamp(32px,5vw,56px)/1.1 Georgia,serif;margin:20px 0}
+    .plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,28px)}
+    figure{margin:0}figcaption{margin:8px 0;font-weight:600}
+    .plate{aspect-ratio:9/16;background:#121a16;border:1px solid #526254;display:grid;place-items:center;text-align:center}
+    .plate img{display:block;width:100%;height:100%;object-fit:contain}
+    .plate [hidden]{display:none}
+    .comparison details{margin-top:20px}.comparison pre{white-space:pre-wrap;font:inherit}
+    .comparison a,.compare-link{color:#e3dcc3;text-underline-offset:3px}
+  </style>
+</head>
+<body><main class="comparison">
+  <a href="/">Door preview</a><h1>The winter garden</h1>
+  <div class="plates">
+    <figure><figcaption>Shado · earlier two-reference render</figcaption><div class="plate"><img src="/sample/winter-garden.jpg" alt="Shado winter garden with camellias beside a wet stone path"></div></figure>
+    <figure><figcaption id="model">OpenAI</figcaption><div class="plate"><img id="result" hidden alt="OpenAI rendering of the same winter garden"><span id="empty">Awaiting generation</span></div></figure>
+  </div>
+  <p id="status" role="status"></p><button id="generate" disabled>Generate OpenAI image</button>
+  <details><summary>OpenAI prompt and reference</summary>
+    <p><a href="/film-references.jpg">Eight film stills</a></p>
+    <p id="settings"></p><pre id="prompt"></pre>
+    <button id="copy" type="button">Copy prompt</button> · <a href="https://platform.openai.com/playground/images">OpenAI image Playground</a>
+  </details>
+</main>
+<script type="module">
+  const el=id=>document.getElementById(id);
+  async function request(method){
+    const response=await fetch('/api/comparison',{method});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'Could not load the comparison.');
+    return data;
+  }
+  function showResult(){
+    el('result').src='/api/comparison/image';el('result').hidden=false;el('empty').hidden=true;
+    el('generate').hidden=true;el('status').textContent='Both images are saved locally.';
+  }
+  try{
+    const data=await request('GET');
+    el('model').textContent='OpenAI · '+data.model;el('prompt').textContent=data.prompt;
+    el('settings').textContent=data.size+' px · '+data.quality+' quality · one PNG';
+    if(data.ready)showResult();
+    else {
+      el('generate').disabled=!data.configured;
+      el('status').textContent=data.configured?'Generate one billable OpenAI image to compare with the saved Shado render.':'Add OPENAI_API_KEY to pc-controller/.env, save, then refresh this page.';
+    }
+  }catch(error){el('status').textContent=error.message;}
+  el('generate').onclick=async()=>{
+    el('generate').disabled=true;el('status').textContent='Generating the OpenAI winter garden…';
+    try{await request('POST');showResult();}
+    catch(error){el('status').textContent=error.message;el('generate').disabled=false;}
+  };
+  el('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(el('prompt').textContent);el('copy').textContent='Prompt copied';}
+    catch{el('status').textContent='Select the prompt text to copy it.';}
+  };
+</script></body></html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anywhere Door Poster</title>
+<meta name="claude:search" content="A printable Letter-size poster that teaches visitors how to use the Anywhere Door exhibit in five steps: come close, knock twice, say how you feel, open the door, scan and close. A painted evening sky with towering clouds and a small glowing door standing on still water, in the manner of an anime film poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
+<style>
+:root {
+  /* Layout: one full-bleed painted sky; title top left, door low on the right, five steps bottom left. */
+  --zenith: #050d3d;
+  --cobalt: #336bdb;
+  --rose: #fc999e;
+  --door-light: #ffdca8;
+  --ink: #ffffff;
+  --ink-soft: #e3ebff;
+  --ground: #161d3a;
+  --display: 'Cormorant Garamond', 'Hoefler Text', Garamond, Georgia, serif;
+  --body: 'Jost', 'Century Gothic', 'Avenir Next', 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+.poster {
+  position: relative;
+  width: min(816px, 100vw - 32px);
+  aspect-ratio: 8.5 / 11;
+  container-type: inline-size;
+  overflow: hidden;
+  /* shown only if the painting cannot render */
+  background: linear-gradient(var(--zenith), var(--cobalt) 45%, var(--rose) 64%, #0b1b55 65%, var(--zenith));
+}
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.poster img:not([src]) { visibility: hidden; }
+.copy {
+  position: absolute;
+  inset: 0;
+  padding: 5.4cqw 6.9cqw 6.2cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-shadow: 0 0 1.6cqw rgba(4, 12, 50, 0.55);
+}
+/* every line of copy starts on the same left edge; numerals hang in their own column */
+header { display: flex; flex-direction: column; gap: 0.6cqw; }
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 12.4cqw;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+header p {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 3.2cqw;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 4.2cqw auto;
+  justify-content: start;
+  align-items: baseline;
+  row-gap: 1.25cqw;
+}
+li { display: contents; }
+.n, li strong {
+  font-family: var(--display);
+  font-size: 3.15cqw;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.n { font-variant-numeric: lining-nums tabular-nums; color: var(--door-light); }
+li strong, li p { display: block; margin: 0; }
+li p { font-size: 1.9cqw; line-height: 1.4; font-weight: 400; letter-spacing: 0.02em; color: var(--ink-soft); }
+.hint { margin: 0; font-size: 14px; line-height: 1.5; color: #b9c4e6; text-align: center; max-width: 60ch; }
+@page { size: 8.5in 11in; margin: 0; }
+@media print {
+  body { padding: 0; display: block; background: none; }
+  .poster { width: 8.5in; height: 11in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<main class="poster">
+  <img id="art" alt="A small door stands ajar on still water under a vast evening sky of towering clouds. Warm light spills from it across the water.">
+  <div class="copy">
+    <header>
+      <h1>Anywhere Door</h1>
+      <p>Twenty-four rooms. One for how you feel today.</p>
+    </header>
+    <ol>
+      <li><span class="n">1</span><div><strong>Come close</strong><p>The door will say hello.</p></div></li>
+      <li><span class="n">2</span><div><strong>Knock twice</strong><p>Then listen for its question.</p></div></li>
+      <li><span class="n">3</span><div><strong>Say how you feel</strong><p>One sentence is enough.</p></div></li>
+      <li><span class="n">4</span><div><strong>Open the door</strong><p>Wait until it says you can.</p></div></li>
+      <li><span class="n">5</span><div><strong>Scan, then close</strong><p>Take your room with you.</p></div></li>
+    </ol>
+  </div>
+</main>
+<p class="hint">To print, open this page in a browser and press Ctrl+P. Choose Letter paper, margins None, scale 100%, and turn on background graphics.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="sky" type="x-shader/x-fragment">
+precision highp float;
+varying vec2 vUv;
+const float ASPECT = 0.772727;   // 8.5 / 11
+const float H = 0.36;            // horizon, as a fraction of page height from the bottom
+const vec2 DOOR = vec2(0.72 * 0.772727, 0.36);
+const float HW = 0.048, HH = 0.250, FT = 0.0105;   // door opening half-width, height, frame thickness
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec2 hash2(vec2 p){ float n = hash(p); return vec2(n, hash(p + n + 17.1)); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + vec2(17.3, 9.1); a *= 0.5; } return s; }
+float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+float edge(vec2 p, vec2 a, vec2 b){ vec2 e = b - a; return dot(p - a, normalize(vec2(e.y, -e.x))); }
+float quad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){ return max(max(edge(p, a, b), edge(p, b, c)), max(edge(p, c, d), edge(p, d, a))); }
+
+vec3 skyGrad(float t){
+  vec3 c = vec3(1.00, 0.80, 0.60);
+  c = mix(c, vec3(0.99, 0.60, 0.62), smoothstep(0.00, 0.10, t));
+  c = mix(c, vec3(0.62, 0.58, 0.90), smoothstep(0.06, 0.24, t));
+  c = mix(c, vec3(0.20, 0.42, 0.86), smoothstep(0.18, 0.48, t));
+  c = mix(c, vec3(0.05, 0.14, 0.48), smoothstep(0.42, 0.80, t));
+  c = mix(c, vec3(0.02, 0.05, 0.24), smoothstep(0.75, 1.05, t));
+  return c;
+}
+float stars(vec2 p){
+  vec2 g = p * 70.0, id = floor(g), f = fract(g);
+  vec2 o = hash2(id + 7.7) * 0.8 + 0.1;
+  float s = smoothstep(0.05 + 0.07 * hash(id + 1.3), 0.0, length(f - o));
+  return s * step(0.80, hash(id)) * (0.4 + 0.6 * hash(id + 9.1));
+}
+float meteor(vec2 p){
+  vec2 a = vec2(0.40, 0.800), b = vec2(0.54, 0.735), ab = b - a;
+  float u = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0);
+  return smoothstep(0.0016, 0.0, length(p - a - ab * u)) * u * u * 0.9 + exp(-length(p - b) * 220.0) * 0.8;
+}
+// clouds are clusters of lit spheres, so every lobe is round like painted cumulus
+vec3 cluster(vec3 col, vec2 p, vec2 base, vec2 size, float rmin, float rmax, float seed, float haze){
+  vec2 rel = p - base;
+  if (abs(rel.x) > size.x * 0.5 + rmax + 0.02 || rel.y > size.y + rmax + 0.02) return col;
+  vec2 pw = p + (vec2(fbm(p * 16.0 + seed), fbm(p * 16.0 + seed + 7.3)) - 0.5) * 0.028
+              + (vec2(vnoise(p * 70.0 + seed), vnoise(p * 70.0 + seed + 3.1)) - 0.5) * 0.008;
+  float wsum = 0.0, e = -1.0;
+  vec3 nacc = vec3(0.0);
+  for (int i = 0; i < 44; i++) {
+    float fi = float(i) + seed * 13.0;
+    // evenly stepped heights keep a tower in one piece
+    float v = (float(i) + hash(vec2(fi, 1.7))) / 44.0, u = hash(vec2(fi, 4.1)), k = hash(vec2(fi, 8.3));
+    float y = size.y * pow(v, 1.25);
+    float taper = 1.0 - 0.8 * y / size.y;
+    vec2 pc = base + vec2((u - 0.5) * size.x * taper, y);
+    float pr = mix(rmin, rmax, k) * (0.8 + 0.2 * taper);
+    // each parent lobe carries two smaller ones on its upper surface
+    for (int j = 0; j < 3; j++) {
+      vec2 c = pc; float r = pr;
+      if (j > 0) {
+        float ang = hash(vec2(fi, float(j) * 5.3)) * 6.2832;
+        c += pr * 0.85 * vec2(cos(ang), abs(sin(ang)) * 0.8 + 0.1);
+        r *= 0.52;
+      }
+      vec2 dv = pw - c;
+      float d2 = dot(dv, dv);
+      e = max(e, r - sqrt(d2));
+      if (d2 < r * r) {
+        // blend overlapping lobes by height instead of picking one, so no hard creases form
+        float z = sqrt(r * r - d2);
+        float w = exp((z + k * 0.03 + float(j) * 0.004) * 55.0);
+        nacc += w * vec3(dv, z) / r;
+        wsum += w;
+      }
+    }
+  }
+  if (e < 0.0) return col;
+  vec3 n = normalize(nacc / wsum);
+  // the low sun sits behind the door, so lobes glow on the side that faces it
+  vec3 L = normalize(vec3(vec2(DOOR.x, H + 0.10) - p, 0.12));
+  float lit = smoothstep(-0.35, 0.75, dot(n, L));
+  float h = p.y - H;
+  vec3 shade = mix(vec3(0.38, 0.38, 0.74), vec3(0.22, 0.33, 0.72), smoothstep(0.0, 0.3, h));
+  vec3 light = mix(vec3(1.0, 0.80, 0.66), vec3(1.0, 0.94, 0.90), smoothstep(0.0, 0.25, h));
+  vec3 c = mix(shade, vec3(0.95, 0.62, 0.70), smoothstep(0.0, 0.5, lit));
+  c = mix(c, light, smoothstep(0.4, 1.0, lit));
+  c += vec3(0.05, 0.09, 0.20) * max(n.y, 0.0) * (1.0 - lit);
+  c = mix(c, skyGrad(0.02), haze * (1.0 - smoothstep(0.0, 0.12, h)));
+  c = mix(c, skyGrad(h / (1.0 - H)), 0.16);   // a little air between the viewer and the cloud
+  return mix(col, c, smoothstep(0.0, 0.022, e));
+}
+vec3 bg(vec2 p){
+  float h = max(p.y - H, 0.0), t = h / (1.0 - H);
+  vec3 col = skyGrad(t);
+  vec2 sd = (p - vec2(DOOR.x - 0.02, H)) * vec2(1.0, 1.9);
+  col += vec3(1.0, 0.72, 0.42) * exp(-length(sd) * 5.0) * 0.55;
+  col += stars(p) * smoothstep(0.38, 0.85, t);
+  col += meteor(p);
+  float ci = fbm(vec2(p.x * 3.0 + 5.0, p.y * 14.0 - p.x * 2.0));
+  ci = smoothstep(0.55, 0.85, ci) * smoothstep(0.18, 0.34, t) * (1.0 - smoothstep(0.5, 0.7, t));
+  col = mix(col, vec3(1.0, 0.72, 0.74), ci * 0.55);
+  col = cluster(col, p, vec2(0.50 * ASPECT, H - 0.010), vec2(1.30 * ASPECT, 0.05), 0.012, 0.030, 1.0, 0.80);
+  col = cluster(col, p, vec2(0.60 * ASPECT, H - 0.015), vec2(0.36, 0.09), 0.020, 0.045, 4.0, 0.60);
+  col = cluster(col, p, vec2(0.06 * ASPECT, H - 0.020), vec2(0.34, 0.22), 0.030, 0.060, 2.0, 0.40);
+  col = cluster(col, p, vec2(0.90 * ASPECT, H - 0.020), vec2(0.42, 0.40), 0.030, 0.062, 3.0, 0.35);
+  return col;
+}
+vec3 glow(vec2 p){
+  float d = max(sdBox(p - vec2(DOOR.x, H + HH * 0.5), vec2(HW, HH * 0.5)), 0.0);
+  return vec3(1.0, 0.80, 0.50) * (exp(-d * 28.0) * 0.55 + exp(-d * 7.0) * 0.22);
+}
+vec4 door(vec2 p){
+  const float px = 0.0012;
+  vec2 c = p - vec2(DOOR.x, H + HH * 0.5);
+  float inner = sdBox(c, vec2(HW, HH * 0.5));
+  float outer = sdBox(c - vec2(0.0, FT * 0.5), vec2(HW + FT, HH * 0.5 + FT * 0.5));
+  vec4 o = vec4(vec3(0.07, 0.08, 0.22), smoothstep(px, -px, outer));
+  vec3 pc = mix(vec3(1.0, 0.88, 0.60), vec3(1.0, 0.99, 0.93), smoothstep(HW, 0.0, abs(c.x)) * 0.8 + 0.2 * smoothstep(-HH * 0.5, HH * 0.5, c.y));
+  o.rgb = mix(o.rgb, pc, smoothstep(px, -px, inner));
+  float x0 = DOOR.x + HW, x1 = x0 + 0.040;
+  float leaf = quad(p, vec2(x0, H), vec2(x1, H - 0.014), vec2(x1, H + HH + 0.009), vec2(x0, H + HH));
+  vec3 lc = mix(vec3(0.42, 0.30, 0.42), vec3(0.10, 0.13, 0.34), smoothstep(x0, x0 + 0.018, p.x));
+  lc = mix(lc, vec3(1.0, 0.85, 0.55), smoothstep(0.0040, 0.0026, length(p - vec2(x0 + 0.030, H + HH * 0.47))));
+  float la = smoothstep(px, -px, leaf);
+  o = vec4(mix(o.rgb, lc, la), max(o.a, la));
+  float sill = sdBox(p - vec2(DOOR.x, H - 0.0015), vec2(HW + FT + 0.011, 0.005));
+  float sa = smoothstep(px, -px, sill);
+  o = vec4(mix(o.rgb, vec3(0.05, 0.06, 0.18), sa), max(o.a, sa));
+  return o;
+}
+vec3 full(vec2 p){ vec3 c = bg(p) + glow(p); vec4 d = door(p); return mix(c, d.rgb, d.a); }
+vec3 water(vec2 p){
+  float dep = (H - p.y) / H;
+  float yy = 1.0 / (dep * 0.9 + 0.06);
+  float r1 = vnoise(vec2(p.x * 9.0, yy * 2.2)) - 0.5;
+  float r2 = vnoise(vec2(p.x * 26.0 + 3.0, yy * 7.0)) - 0.5;
+  vec2 q = vec2(p.x + (r1 * 0.007 + r2 * 0.004) * (0.3 + 2.0 * dep), H + (H - p.y) + r1 * 0.012 * dep);
+  q.y = max(q.y, H + 0.0005);
+  vec3 col = mix(vec3(0.03, 0.07, 0.24), full(q), mix(0.66, 0.20, smoothstep(0.0, 0.8, dep)));
+  col += vec3(1.0, 0.82, 0.52) * exp(-abs(p.x - DOOR.x + r1 * 0.02) * 26.0) * exp(-dep * 3.2) * 0.55;
+  float gl = smoothstep(0.80, 0.98, vnoise(vec2(p.x * 40.0, yy * 14.0)));
+  col += vec3(1.0, 0.86, 0.70) * gl * exp(-abs(p.x - DOOR.x) * 7.0) * exp(-dep * 4.0) * 0.35;
+  return mix(col, vec3(1.0, 0.86, 0.76), exp(-dep * 90.0) * 0.45);
+}
+void main(){
+  vec2 p = vec2(vUv.x * ASPECT, vUv.y);
+  vec3 col;
+  if (p.y >= H) { col = full(p); }
+  else { col = water(p); vec4 d = door(p); col = mix(col, d.rgb, d.a); }
+  vec2 v = vUv - 0.5;
+  col *= 1.0 - dot(v, v) * 0.35;
+  col += (hash(gl_FragCoord.xy * 0.731) - 0.5) * 0.022;
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+// Paints the sky once at print resolution, then hands the browser a plain image so it prints reliably.
+(function () {
+  if (!window.THREE) return;
+  var W = 816, HGT = 1056, TILES = 4;
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true }); } catch (e) { return; }
+  var want = Number(new URLSearchParams(location.search).get('scale')) || 3; // 3 = about 290 dpi on Letter
+  var scale = Math.max(1, Math.min(want, Math.floor(renderer.capabilities.maxTextureSize / HGT)));
+  var w = W * scale, h = HGT * scale;
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  var scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: document.getElementById('sky').textContent
+  })));
+  var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  renderer.autoClear = false;
+  renderer.setScissorTest(true);
+  // small tiles keep each draw short, so a slow GPU does not drop the context
+  for (var ty = 0; ty < TILES; ty++) for (var tx = 0; tx < TILES; tx++) {
+    renderer.setScissor(tx * w / TILES, ty * h / TILES, w / TILES, h / TILES);
+    renderer.render(scene, camera);
+  }
+  renderer.domElement.toBlob(function (blob) {
+    if (blob) document.getElementById('art').src = URL.createObjectURL(blob);
+    renderer.dispose();
+  }, 'image/jpeg', 0.95);
+})();
+</script>
+</body>
+</html>

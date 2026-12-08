@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anywhere Door · Midpoint overview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fafaf7; color: #242c27; font: 18px/1.5 Corbel, "Segoe UI", sans-serif; }
+    main { max-width: 820px; margin: auto; padding: 44px 24px; }
+    section + section { margin-top: 28px; padding-top: 24px; border-top: 1px solid #d5dad3; }
+    h1, h2 { margin: 0 0 12px; font: 700 25px/1.2 Corbel, "Segoe UI", sans-serif; }
+    p, ol, ul { margin: 0; }
+    a { color: #355849; text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .concept { display: grid; grid-template-columns: 1fr 112px; align-items: center; gap: 24px; }
+    .concept img { width: 100%; height: 142px; object-fit: cover; }
+    .flow { list-style: none; padding: 0; display: grid; gap: 7px; }
+    .flow li { display: grid; grid-template-columns: 152px 1fr; gap: 12px; }
+    .flow span { color: #355849; }
+    .frames { padding: 0; margin: 18px 0 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .frames img { display: block; width: 100%; height: 102px; object-fit: cover; margin-bottom: 4px; }
+    .checks { padding: 0; list-style: none; }
+    .checks li { position: relative; padding-left: 1.5em; margin: 5px 0; }
+    .checks li::before { content: "☑"; position: absolute; left: 0; color: #355849; }
+    .pending { margin-top: 14px; }
+    @media (max-width: 560px) {
+      main { padding: 26px 18px; }
+      .concept { grid-template-columns: 1fr; gap: 12px; }
+      .concept img { height: 160px; object-position: center 60%; }
+      .flow li { grid-template-columns: 1fr; gap: 0; margin-bottom: 6px; }
+      .frames { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="concept" aria-labelledby="concept">
+      <div>
+        <h1 id="concept">Project concept</h1>
+        <p>Anywhere Door is a miniature door that opens onto a place you describe. Ask for “Ancient Egypt under water,” open the door to see the sunken temple, then tap the frame with your phone to keep a GIF.</p>
+      </div>
+      <img src="temple.webp" alt="The generated Egyptian temple beneath the water">
+    </section>
+
+    <section aria-labelledby="diagram">
+      <h2 id="diagram">Technical diagram</h2>
+      <ol class="flow" aria-label="Planned visitor flow">
+        <li><span>Distance sensor</span>The speaker invites the visitor to knock.</li>
+        <li><span>Two knocks</span>The door asks, “What would you like to explore?”</li>
+        <li><span>Microphone → PC</span>The visitor names a place. The PC processes the request.</li>
+        <li><span>Pi → latch</span>The latch releases. Opening the door starts the display.</li>
+        <li><span>Speaker → NFC</span>After the reveal, a voice invites a phone tap at the top of the frame to open the GIF.</li>
+      </ol>
+      <ol class="frames" aria-label="Display sequence">
+        <li><img src="passage.webp" alt="">Loading animation</li>
+        <li><img src="cloud.webp" alt="">First image → points</li>
+        <li><img src="splat.webp" alt="">Atlas splat</li>
+        <li><img src="room.webp" alt="">Refined room</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="progress">
+      <h2 id="progress">What works today</h2>
+      <ul class="checks">
+        <li><a href="visit-run.txt">Simulated a visit</a> from approach and knock through voice prompts and phone tap.</li>
+        <li>Tested switches, latch commands and lights with <a href="controller-run.txt">individual hardware inputs</a>.</li>
+        <li>Exported <a href="../../hardware/cad/single-frame/door-fit-parts.zip" download>13 printable parts</a>. The door cleared the frame in <a href="cad-run.txt">32 Blender poses</a>.</li>
+        <li>Generated a <a href="generation-run.txt">winter garden, reading room and sunken temple</a>. The first depth pass <a href="point-cloud-comparison.jpg">fills gaps behind objects</a>.</li>
+        <li>Explored a finished room in the browser and downloaded its animated GIF.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+17:20:57  -           -> IDLE        after   0.0s  startup  [session 0]
+   knock
+17:20:57  IDLE        -> LISTENING   after   2.4s  double knock  [session 1]
+17:20:57  LISTENING   -> PREPARING   after   0.6s  destination chosen  [session 1]
+   REJECTED WORLD_READY session=0 in PREPARING, bolt not moved
+17:20:57  PREPARING   -> READY       after   2.0s  WORLD_READY accepted  [session 1]
+17:20:57  READY       -> OPEN        after   1.0s  door opened  [session 1]
+17:20:57  OPEN        -> VERIFY_LOCK after   3.0s  door closed  [session 1]
+17:20:57  VERIFY_LOCK -> IDLE        after   0.1s  closed and latched  [session 1]
+PASS  Mock GPIO / piezo, reed, bolt switch, servo driver and test LED
+SCRIPTED VISITOR WALKTHROUGH / inputs and physical outputs are simulated
+17:20:57  -           -> IDLE        after   0.0s  startup  [session 0]
+   led off
+INPUT  Distance sensor: visitor approached
+AUDIO  Speaker prompt: Please knock on the door.
+   knock
+17:20:57  IDLE        -> LISTENING   after   2.4s  double knock  [session 1]
+   led dim
+INPUT  Knock pickup: two knocks accepted
+AUDIO  Speaker prompt: What would you like to explore?
+INPUT  Microphone transcript: Ancient egypt submerged under water
+17:20:57  LISTENING   -> PREPARING   after   0.6s  destination chosen  [session 1]
+   led pulse
+17:20:57  PREPARING   -> READY       after   1.0s  WORLD_READY accepted  [session 1]
+   led on
+17:20:57  READY       -> OPEN        after   1.0s  door opened  [session 1]
+   led on
+DOOR   Process request; release latch; open reed switch; show loading animation
+DATA   First image and depth / 18,849 colored points
+DATA   Atlas / 12 color-depth pairs, room.spz and refined mesh present
+AUDIO  Speaker cue: Tap your phone at the top of the door frame.
+PASS  Simulated frame tap retrieved the same GIF over loopback
+Scope  Presence, speech, frame NFC and DSI playback still need hardware tests.

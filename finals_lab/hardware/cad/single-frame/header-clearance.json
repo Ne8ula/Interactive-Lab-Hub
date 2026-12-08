@@ -1,0 +1,264 @@
+{
+  "closed_roof_thickness_mm": {
+    "-48,10": 2.09,
+    "-48,22": 2.09,
+    "-48,34": 2.09,
+    "0,10": 2.09,
+    "0,22": 2.09,
+    "0,34": 2.09,
+    "48,10": 2.09,
+    "48,22": 2.09,
+    "48,34": 2.09
+  },
+  "positions": [
+    {
+      "frame": 1,
+      "solid_pairs_checked": 254,
+      "overlaps_mm3": {}
+    },
+    {
+      "frame": 2,
+      "solid_pairs_checked": 254,
+      "overlaps_mm3": {}
+    },
+    {
+      "frame": 3,
+      "solid_pairs_checked": 254,
+      "overlaps_mm3": {}
+    },
+    {
+      "frame": 4,
+      "solid_pairs_checked": 254,
+      "overlaps_mm3": {}
+    },
+    {
+      "frame": 5,
+      "solid_pairs_checked": 254,
+      "overlaps_mm3": {}
+    }
+  ],
+  "limits": "Nominal volumes. Intended mating surfaces and lead terminations excluded. Plug allowances are provisional. Spring, switch lever, final fasteners, live cable flex and physical installation require a fit test.",
+  "components": {
+    "Miuzei MG90S | case envelope": [
+      [
+        -39.75,
+        -17.25
+      ],
+      [
+        10.8,
+        37.2
+      ],
+      [
+        89.95,
+        102.05
+      ]
+    ],
+    "Servo mounting ear": [
+      [
+        -44.6,
+        -39.75
+      ],
+      [
+        20.0,
+        22.0
+      ],
+      [
+        89.95,
+        102.05
+      ]
+    ],
+    "Servo mounting screw head allowance": [
+      [
+        -44.4,
+        -40.4
+      ],
+      [
+        22.0,
+        23.7
+      ],
+      [
+        94.0,
+        98.0
+      ]
+    ],
+    "Servo mounting ear.001": [
+      [
+        -17.25,
+        -12.4
+      ],
+      [
+        20.0,
+        22.0
+      ],
+      [
+        89.95,
+        102.05
+      ]
+    ],
+    "Servo mounting screw head allowance.001": [
+      [
+        -16.6,
+        -12.6
+      ],
+      [
+        22.0,
+        23.7
+      ],
+      [
+        94.0,
+        98.0
+      ]
+    ],
+    "Servo output boss": [
+      [
+        -36.5,
+        -31.5
+      ],
+      [
+        8.0,
+        10.8
+      ],
+      [
+        93.5,
+        98.5
+      ]
+    ],
+    "Horn screw head allowance": [
+      [
+        -36.0,
+        -32.0
+      ],
+      [
+        5.9,
+        7.4
+      ],
+      [
+        94.0,
+        98.0
+      ]
+    ],
+    "Servo horn envelope": [
+      [
+        -37.707,
+        -17.392
+      ],
+      [
+        7.4,
+        9.4
+      ],
+      [
+        92.293,
+        101.982
+      ]
+    ],
+    "Latch limit switch": [
+      [
+        -50.5,
+        -44.5
+      ],
+      [
+        6.6,
+        16.6
+      ],
+      [
+        90.5,
+        97.5
+      ]
+    ],
+    "Protected piezo comparator": [
+      [
+        7.0,
+        27.0
+      ],
+      [
+        15.0,
+        29.0
+      ],
+      [
+        89.5,
+        94.5
+      ]
+    ],
+    "Piezo knock pickup": [
+      [
+        20.0,
+        32.0
+      ],
+      [
+        5.9,
+        6.4
+      ],
+      [
+        79.0,
+        91.0
+      ]
+    ],
+    "Reed contact": [
+      [
+        -17.55,
+        -15.45
+      ],
+      [
+        6.05,
+        7.35
+      ],
+      [
+        76.1,
+        85.1
+      ]
+    ],
+    "Retracting bolt": [
+      [
+        -29.05,
+        -26.95
+      ],
+      [
+        5.1,
+        7.1
+      ],
+      [
+        86.2,
+        98.5
+      ]
+    ],
+    "Sensor junction": [
+      [
+        -3.5,
+        3.5
+      ],
+      [
+        22.5,
+        27.5
+      ],
+      [
+        90.0,
+        94.0
+      ]
+    ]
+  },
+  "rear_loading_intersection_mm3": {
+    "Miuzei MG90S | case envelope": 0.0,
+    "Servo mounting ear": 0.0,
+    "Servo mounting screw head allowance": 0.0,
+    "Servo mounting ear.001": 0.0,
+    "Servo mounting screw head allowance.001": 0.0,
+    "Servo output boss": 0.0,
+    "Horn screw head allowance": 0.0,
+    "Servo horn envelope": 0.0,
+    "Latch limit switch": 0.0,
+    "Protected piezo comparator": 0.0,
+    "Piezo knock pickup": 0.0,
+    "Reed contact": 0.0,
+    "Sensor junction": 0.0,
+    "Hosyond module envelope": 0.0
+  },
+  "screen_shell_overlap_mm3": {
+    "Exported door-frame": 0.0,
+    "Exported frame-back": 0
+  },
+  "servo_extension_collisions_mm3": {},
+  "servo_routes_mm": {
+    "03 Servo extension": 145.9,
+    "03 Servo loom": 214.6
+  }
+}

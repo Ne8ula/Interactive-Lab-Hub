@@ -1,0 +1,162 @@
+[
+  {
+    "frame": 1,
+    "angle_deg": 0.3,
+    "intersections": []
+  },
+  {
+    "frame": 5,
+    "angle_deg": 0.3,
+    "intersections": []
+  },
+  {
+    "frame": 6,
+    "angle_deg": 0.3,
+    "intersections": []
+  },
+  {
+    "frame": 7,
+    "angle_deg": 0.33,
+    "intersections": []
+  },
+  {
+    "frame": 10,
+    "angle_deg": 0.85,
+    "intersections": []
+  },
+  {
+    "frame": 13,
+    "angle_deg": 1.93,
+    "intersections": []
+  },
+  {
+    "frame": 16,
+    "angle_deg": 3.54,
+    "intersections": []
+  },
+  {
+    "frame": 19,
+    "angle_deg": 5.64,
+    "intersections": []
+  },
+  {
+    "frame": 22,
+    "angle_deg": 8.17,
+    "intersections": []
+  },
+  {
+    "frame": 25,
+    "angle_deg": 11.1,
+    "intersections": []
+  },
+  {
+    "frame": 28,
+    "angle_deg": 14.38,
+    "intersections": []
+  },
+  {
+    "frame": 31,
+    "angle_deg": 17.97,
+    "intersections": []
+  },
+  {
+    "frame": 34,
+    "angle_deg": 21.82,
+    "intersections": []
+  },
+  {
+    "frame": 37,
+    "angle_deg": 25.88,
+    "intersections": []
+  },
+  {
+    "frame": 40,
+    "angle_deg": 30.11,
+    "intersections": []
+  },
+  {
+    "frame": 43,
+    "angle_deg": 34.48,
+    "intersections": []
+  },
+  {
+    "frame": 46,
+    "angle_deg": 38.92,
+    "intersections": []
+  },
+  {
+    "frame": 49,
+    "angle_deg": 43.4,
+    "intersections": []
+  },
+  {
+    "frame": 52,
+    "angle_deg": 47.87,
+    "intersections": []
+  },
+  {
+    "frame": 55,
+    "angle_deg": 52.29,
+    "intersections": []
+  },
+  {
+    "frame": 58,
+    "angle_deg": 56.61,
+    "intersections": []
+  },
+  {
+    "frame": 61,
+    "angle_deg": 60.8,
+    "intersections": []
+  },
+  {
+    "frame": 64,
+    "angle_deg": 64.79,
+    "intersections": []
+  },
+  {
+    "frame": 67,
+    "angle_deg": 68.56,
+    "intersections": []
+  },
+  {
+    "frame": 70,
+    "angle_deg": 72.04,
+    "intersections": []
+  },
+  {
+    "frame": 73,
+    "angle_deg": 75.21,
+    "intersections": []
+  },
+  {
+    "frame": 76,
+    "angle_deg": 78.02,
+    "intersections": []
+  },
+  {
+    "frame": 79,
+    "angle_deg": 80.41,
+    "intersections": []
+  },
+  {
+    "frame": 82,
+    "angle_deg": 82.35,
+    "intersections": []
+  },
+  {
+    "frame": 85,
+    "angle_deg": 83.79,
+    "intersections": []
+  },
+  {
+    "frame": 88,
+    "angle_deg": 84.69,
+    "intersections": []
+  },
+  {
+    "frame": 91,
+    "angle_deg": 85.0,
+    "intersections": []
+  }
+]

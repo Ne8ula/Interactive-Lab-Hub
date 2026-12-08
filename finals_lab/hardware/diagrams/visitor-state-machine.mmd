@@ -1,0 +1,22 @@
+stateDiagram-v2
+  [*] --> IDLE: Reed closed
+  [*] --> WAIT_CLOSE: Reed open at startup
+  IDLE --> Invited: Approach below 300 mm and greet
+  Invited --> IDLE: 20-second knock window expires and range detection rearms
+  Invited --> LISTENING: Two knocks and feeling question
+  LISTENING --> PREPARING: Sentence selects one room
+  LISTENING --> IDLE: Silence after retry or timeout
+  PREPARING --> READY: Film decoded and spoken permission to open
+  PREPARING --> IDLE: Film timeout
+  READY --> OPEN: Reed opens and film starts
+  state OPEN {
+    [*] --> Entrance
+    Entrance --> Room: Finished view visible
+    Room --> Dissolve: 15 seconds
+    Dissolve --> QR: One second then spoken scan cue
+    QR --> AwaitClose: 10 seconds then spoken cue
+  }
+  OPEN --> IDLE: Reed closes
+  READY --> IDLE: Nobody opened
+  Invited --> WAIT_CLOSE: Door opened early
+  WAIT_CLOSE --> IDLE: Reed closes

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><script>function __threeuiStorageImage(...args){const image=new Image(...args);const property=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(image,"src",{configurable:true,get(){return property.get.call(this)},set(value){try{const url=new URL(value,document.baseURI);if(this.crossOrigin===null&&(url.href.startsWith("https://ublctyddhtbgaersvxxb.supabase.co/storage/v1/object/public/threeui-media/scene-images/")||url.origin===new URL(document.baseURI).origin))this.crossOrigin="anonymous"}catch{}property.set.call(this,value)}});return image;}
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050404">
+<title>Cindermane — Holo Card</title>
+<style>
+
+@font-face{font-family:"EB Garamond";src:url(/card-media/ba8f55151ebbf340c5b85819648be30f8a4163bb5189a93d12d1a13b263ed877.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:dark;--ink:#c8b48f;--dim:#8a7c68;--hint:#bdaa89}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#050404;overscroll-behavior:none}
+body{font-family:"Gill Sans","Gill Sans MT","Avenir Next",Futura,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#scene{position:fixed;inset:0;cursor:grab;touch-action:none}
+#scene canvas{display:block;width:100%;height:100%;outline:none}
+body.dragging #scene{cursor:grabbing}
+.mark,.hint{position:fixed;margin:0;pointer-events:none;z-index:1}
+.mark{top:max(26px,env(safe-area-inset-top));left:max(30px,env(safe-area-inset-left));font:500 12px/1 "Gill Sans","Gill Sans MT","Avenir Next",Futura,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;opacity:0;transform:translateY(-6px);transition:opacity 1.4s .9s ease,transform 1.4s .9s ease}
+.mark small{display:block;margin-top:9px;font:italic 400 13px/1 "Gill Sans","Gill Sans MT","Avenir Next",Futura,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;color:var(--dim)}
+.hint{left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translate(-50%,6px);font:400 12px/1 "Gill Sans","Gill Sans MT","Avenir Next",Futura,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--hint);text-shadow:0 1px 8px rgba(0,0,0,.7);white-space:nowrap;opacity:0;transition:opacity 1.2s 1.8s ease,transform 1.2s 1.8s ease}
+/* the loading screen: opaque, so nothing of the card or the shrine shows before the scan */
+#loading{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#040303;pointer-events:none;transition:opacity 1.1s ease,visibility 0s 1.1s}
+#loading.gone{opacity:0;visibility:hidden}
+.ld{display:grid;justify-items:center;width:min(240px,70vw)}
+.ld-ember{position:relative;width:64px;height:78px;margin-bottom:26px}
+.ld-ember b{position:absolute;left:50%;bottom:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ffd8a0;
+  box-shadow:0 0 6px 2px rgba(255,150,60,.9),0 0 22px 8px rgba(255,90,20,.35),0 0 60px 22px rgba(255,70,10,.12);animation:ld-breathe 2.4s ease-in-out infinite}
+.ld-ember i{position:absolute;left:50%;bottom:10px;width:2px;height:2px;margin-left:-1px;border-radius:50%;background:#ffc27a;
+  box-shadow:0 0 4px 1px rgba(255,120,40,.8);opacity:0;animation:ld-spark 2.6s linear infinite}
+.ld-ember i:nth-child(3){animation-delay:.65s;animation-duration:2.9s;--dx:-9px}
+.ld-ember i:nth-child(4){animation-delay:1.3s;animation-duration:2.3s;--dx:7px}
+.ld-ember i:nth-child(5){animation-delay:1.9s;animation-duration:3.1s;--dx:-4px}
+@keyframes ld-breathe{0%,100%{transform:scale(.86);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+@keyframes ld-spark{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx,5px),-66px);opacity:0}}
+.ld-title{margin:0 0 22px;font:500 12px/1 "Gill Sans","Gill Sans MT","Avenir Next",Futura,system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--ink);opacity:.9}
+.ld-bar{position:relative;width:100%;height:1px;background:rgba(200,180,143,.16);overflow:hidden}
+.ld-bar span{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#8a3a12,#ff8a3a 70%,#ffd6a0);transition:transform .45s ease}
+.ld-row{display:flex;justify-content:space-between;width:100%;margin:14px 0 0;font:400 11px/1 "Gill Sans","Gill Sans MT","Avenir Next",Futura,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+#ld-pct{letter-spacing:.12em;font-variant-numeric:tabular-nums;color:var(--hint)}
+body.ready .mark{opacity:.9;transform:none}
+body.ready .hint{opacity:.85;transform:translate(-50%,0)}
+body.ready .hint.gone{opacity:0;transition-delay:0s;transition-duration:.9s}
+@media (hover:none){.hint{font-size:11px;letter-spacing:.18em}}
+@media (max-width:520px){.hint{white-space:normal;text-align:center;width:86vw;line-height:1.7}}
+@media (prefers-reduced-motion:reduce){.mark,.hint,#loading,.ld-bar span{transition:none}.ld-ember b,.ld-ember i{animation:none}.ld-ember i{display:none}}
+</style>
+
+</head>
+<body>
+<div id="scene" role="img" aria-label="An illustrated doorway with holographic foil. Move the pointer to tilt it, drag to rotate, double-click or press F to flip it over."></div>
+
+<p class="hint" id="hint" aria-hidden="true">Hover to tilt &middot; Drag to rotate &middot; Double-click to flip</p>
+<div id="loading" role="progressbar" aria-label="Loading doorway" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="ld">
+    <div class="ld-ember" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i></div>
+    <p class="ld-title">Anywhere Door</p>
+    <div class="ld-bar" aria-hidden="true"><span id="ld-fill"></span></div>
+    <p class="ld-row" aria-hidden="true"><span id="ld-stage">Charging up</span><span id="ld-pct">0%</span></p>
+  </div>
+</div>
+<script>window.__CARD_ASSETS = {"assets/background.webp": "/card-media/94adb6bfd8ff3816b162a34c30d2a1c438cafce2f2777087ac758599a3dc21fe.webp", "assets/subject.webp": "/card-media/6a1504c057d8e35d4c672f921aea890271e94dbf2b6cc0fb5f1d34cdbcc180e7.webp", "assets/lineart.webp": "/card-media/9be7e8d13c51c59cb4555e50d87f8f8c421315ca62887038e194d5185f121b10.webp", "assets/frame.webp": "/card-media/e995a46f3d15b8c29bdcff59ca2ea1906f2920710f133935614b37334a5c7585.webp", "assets/back_clean.webp": "/card-media/d5d726efe328ba83b9b83351386f70798ed35baa8dd3df47e5d7a8e1e8278baa.webp", "assets/rose.webp": "/card-media/496e5a0692e2df94cc64ff6740f5956097219c6adbec6e08de98ffba7cc9a09b.webp", "assets/frame_aux.webp": "https://ublctyddhtbgaersvxxb.supabase.co/storage/v1/object/public/threeui-media/scene-images/cindermane/b0400001cf16f4c1fe2fef0e292d7dfbd7c8bd0d5bdcf08e060aef4d23125bcf.avif", "assets/back_clean_aux.webp": "/card-media/a12bfa6062d280317d6b9f7067041f8f8514cff7624c59334286cbc8c6047be1.webp", "assets/rose_aux.webp": "/card-media/cfc0d9f5f624974074fc5a1a56ac295792c36275d509150019fbd395ca62cfbd.webp", "assets/fx.webp": "/card-media/89fd1686677b901ad0151b0b3c216ed87ff0e59e5d916b5d297647cc2c30e3d3.webp", "assets/type.webp": "/card-media/b701e1aa68bbbbf20842927540dda1e67fdbf3632ee8fa949f3eb803eb6ae0a2.webp", "assets/rays.webp": "/card-media/823ac15bc6be461cc58ad05ddbe9f1af9333472e1ba20a68f634250ceaf84b50.webp", "assets/lineart_df.webp": "/card-media/16e28e704916d8a2ccd6e7fccd32b60eb19e915d5f62e8fe1caa43e301f3fc02.webp"};
+window.__SHRINE_ASSETS = {};</script>
+<script type="module" src="/card-assets/runtime.js"></script>
+</body>
+</html>

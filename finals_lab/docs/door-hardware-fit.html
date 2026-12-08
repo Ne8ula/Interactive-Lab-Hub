@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door Hardware Fit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column. The 3D stage first, its controls under it, then the numbered parts list. Same tokens as the build guide. */
+:root {
+  --bg: #F3F5F2; --surface: #FFFFFF; --fg: #1A201C; --muted: #5A655E; --line: #C8D0CA;
+  --table: #DDE3DD; --door: #C2477A; --latch: #2E7D5B;
+  --sans: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131714; --surface: #1B201C; --fg: #E5EAE5; --muted: #98A39B; --line: #353F38;
+    --table: #3A443D; --door: #E88BAC; --latch: #6BC59A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131714; --surface: #1B201C; --fg: #E5EAE5; --muted: #98A39B; --line: #353F38;
+  --table: #3A443D; --door: #E88BAC; --latch: #6BC59A; color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); }
+.page { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
+header, section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+h1 { font-size: 34px; line-height: 1.1; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 20px; line-height: 1.2; font-weight: 600; margin: 12px 0 0; }
+p { margin: 0; max-width: 68ch; }
+code { font: 14px var(--mono); }
+.stage { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: var(--surface); border: 1px solid var(--line); }
+@media (max-width: 520px) { .stage { aspect-ratio: 1 / 1; } }
+#view { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 500 11px/20px var(--mono);
+  min-width: 20px; height: 20px; box-sizing: border-box; text-align: center; border-radius: 10px;
+  background: var(--fg); color: var(--surface); }
+#labels span.on { background: var(--door); }
+#labels span.text { border-radius: 0; padding: 0 6px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); line-height: 18px; }
+#nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+#nogl[hidden], #labels[hidden] { display: none; }
+#picked { font: 13px/1.5 var(--mono); min-height: 3em; max-width: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; font-size: 14px; }
+.controls label { display: flex; align-items: center; gap: 8px; }
+.controls input[type="range"] { width: 160px; max-width: 46vw; accent-color: var(--door); }
+.controls input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--latch); }
+output { font: 13px var(--mono); min-width: 4ch; }
+.views { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 14px var(--sans); color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 5px 12px; cursor: pointer; }
+button:hover { border-color: var(--fg); }
+button[aria-pressed="true"] { background: var(--fg); color: var(--surface); border-color: var(--fg); }
+#stepText { min-height: 3.1em; }
+button:focus-visible, input:focus-visible, #view:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 14px; }
+#parts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+#parts li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline;
+  padding: 10px 0; border-bottom: 1px solid var(--line); }
+#parts .num { font: 500 13px var(--mono); color: var(--muted); }
+#parts button { justify-self: start; text-align: left; font-weight: 600; font-size: 16px; padding: 2px 8px; margin-left: -8px; border-color: transparent; background: none; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+#parts button:hover { border-color: var(--fg); }
+#parts li.on button { color: var(--door); text-decoration-color: currentColor; }
+#parts .meta { font: 13px var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+#parts .note { grid-column: 2 / -1; font-size: 15px; }
+@media (max-width: 560px) { #parts .meta { grid-column: 2; text-align: left; } #parts .note { grid-column: 2; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Where each component sits in the printed door</h1>
+    <p>The pale shapes are your 12 printed STLs in assembly position. The coloured blocks and wires are the hardware from the CAD study. Sizes are in mm. This is the current build, with no light bar and no NFC.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D model of the printed door, frame, ground tray and pump house with the electronics placed inside. Drag or use the arrow keys to turn it, plus and minus to zoom."></canvas>
+    <div id="labels"></div>
+    <p id="nogl" hidden>This device could not start the 3D view. The list below still says where every component goes.</p>
+  </div>
+  <p id="picked" aria-live="polite">Pick a component in the list, or click anything in the model to see what it is.</p>
+
+  <div class="controls">
+    <span>Build order</span>
+    <div class="views" role="group" aria-label="Build order" id="steps"></div>
+  </div>
+  <p id="stepText" aria-live="polite"></p>
+
+  <div class="controls">
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="whole">Whole build</button>
+      <button type="button" data-view="rail">Top rail</button>
+      <button type="button" data-view="screen">Behind the screen</button>
+      <button type="button" data-view="house">Pump house</button>
+      <button type="button" data-view="visitor">Visitor side</button>
+    </div>
+    <div class="views" role="group" aria-label="Zoom">
+      <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+    <label for="door">Door <input type="range" id="door" min="0" max="85" value="0"><output id="doorOut" for="door">0°</output></label>
+    <label for="covers"><input type="checkbox" id="covers"> Service covers</label>
+    <label for="xray"><input type="checkbox" id="xray"> See-through prints</label>
+    <label for="screen"><input type="checkbox" id="screen" checked> Screen</label>
+    <label for="printed"><input type="checkbox" id="printed" checked> Printed parts</label>
+    <label for="cables"><input type="checkbox" id="cables" checked> Wires</label>
+    <label for="numbers"><input type="checkbox" id="numbers" checked> Numbers</label>
+  </div>
+  <p class="hint">Drag to turn, scroll to zoom. The three service covers are the frame back, the pump-house cap and the cable cover. They start off so the hardware shows. Untick Screen to see what sits behind the display, or Printed parts to leave only the components.</p>
+
+  <section>
+    <h2>Components and where they go</h2>
+    <ol id="parts"></ol>
+  </section>
+
+  <section>
+    <h2>What changed in this revision</h2>
+    <p><b>Removed.</b> The lintel light bar, and the NFC writer, antenna and tag. The keepsake link is now a QR code shown on the screen.</p>
+    <p><b>Reprinted parts.</b> <code>door-frame.stl</code> has a solid top rail, with no light slot and no NFC pocket. <code>inner-door-tap-panel.stl</code> carries only the reed magnet. The other ten STLs are unchanged.</p>
+    <p><b>Added.</b> A VL53L0X approach sensor on the same I²C lines as the servo driver. The CAD has no mount or window for it yet. Dry-fit it with its window facing the visitor and check its range before fastening it.</p>
+    <p><b>Old files still in the folder.</b> <code>opal-light-insert.stl</code> and the plate folders under <code>door-fit-parts</code> hold the earlier frame and tap panel. <code>door-fit-parts.zip</code> has the current 12 parts.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="door-hardware-fit.data.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // Units are mm. +y is up, +z is toward the visitor. `at` overrides the label position.
+  var VIEWS = {
+    whole: [2.55, 0.5, 700, [-10, -25, -60]], rail: [3.0, 0.22, 190, [0, 95, -22]],
+    screen: [2.85, 0.15, 400, [0, 5, -25]], house: [2.75, 1.05, 330, [0, -95, -143]],
+    visitor: [0.45, 0.3, 640, [-10, -10, -35]]
+  };
+  var COMPONENTS = [
+    { name: 'Raspberry Pi 4 with heatsink', re: /^(Pi |J8 pin|Heatsink fin|Dual USB)/, home: 'pump-house', view: 'house',
+      note: 'Screws to the four floor posts on 58 × 49 mm centres. Dry-fit it with the heatsink on and the USB plugs in before the cap goes on.' },
+    { name: 'Hosyond 7-inch display', re: /^(Hosyond|Active area|Display )/, home: 'door-frame', view: 'screen',
+      note: 'Slides in from the back into the 103.2 × 166.1 mm seat. The frame back holds it in. The ribbon and the two-pin power lead plug in low on its back.' },
+    { name: 'PCA9685 servo driver', re: /^PCA/, home: 'pump-house', view: 'house',
+      note: 'Sits on the long shelf above the Pi header.' },
+    { name: '3.3 V and ground block', re: /^3V3/, home: 'pump-house', view: 'house',
+      note: 'A small wired block between the shelves. The model gives it no printed mount, so the unused front-left shelf is the nearest place to fix it.' },
+    { name: 'USB microphone', re: /^USB microphone/, home: 'pump-house', view: 'house',
+      note: 'Front-right shelf, next to the Pi USB ports.' },
+    { name: 'USB speaker', re: /^(USB powered speaker|Speaker )/, home: 'pump-house', view: 'house',
+      note: 'Right-hand shelf with the cone facing up under the cap. Sound leaves through the side vents.' },
+    { name: 'Servo 5 V inlet', re: /^5V motor inlet/, home: 'pump-house', view: 'house',
+      note: 'Comes up through the floor opening in the back corner, beside the Pi supply lead.' },
+    { name: 'MG90S servo and horn', re: /^(Miuzei|Servo (mounting|output|horn)|Horn screw)/, home: 'door-frame', view: 'rail',
+      note: 'Lies sideways on two printed lands in the top rail. Pilot holes are 1.6 mm, 27.8 mm apart. It has 1.8 mm to spare under the frame back.' },
+    { name: 'Bolt and latch switch', re: /^(Retracting bolt|Latch limit switch)/, home: 'door-frame', view: 'rail',
+      note: 'The bolt slides in its 3.1 × 3.0 mm guide and drops into the strike on the door. The lever switch beside the servo reports that it is home.' },
+    { name: 'Piezo disc and comparator', re: /^(Piezo knock pickup|Protected piezo)/, home: 'door-frame', view: 'rail',
+      note: 'The disc sits against the door stop so a knock on the closed door reaches it. Its comparator board sits behind it in the top rail.' },
+    { name: 'Reed switch and magnet', re: /^(Reed contact|Door magnet)/, home: 'door-frame + magnet panel', view: 'rail',
+      note: 'The reed stays in the frame. The magnet rides in the small pocket of the magnet panel on the door.' },
+    // No geometry yet: it matches nothing until the CAD study gains a VL53L0X envelope.
+    { name: 'VL53L0X approach sensor', re: /^VL53/, home: 'faces the visitor', view: 'visitor',
+      note: 'Not placed yet. It needs a clear view of the approaching visitor, and the CAD has no mount or window for it. Its four wires join the servo driver lines at Pi pins 1, 9, 3 and 5.' },
+    { name: 'Wire looms and plugs', re: /^(Sensor junction|Servo extension plug)/, home: 'ribbon-channel', view: 'screen', at: [0, -79, -71],
+      note: 'Four bundles leave the pump house under the cable cover and pass behind the display. Two of them, the servo and sensor looms, climb on to the top rail. The door carries no wires.' }
+  ];
+  var COVERS = /^(frame-back|pump-house-cap|ribbon-channel)$/, ROUGH = /^(door-leaf|water-deck)$/;
+  // The resin is poured and cured before anything stands on it. `show` picks the printed parts on the table at each step.
+  var STEPS = [
+    { label: 'Tray', show: /^water-/, view: [0.55, 0.6, 620, [-12, -85, 5]],
+      text: 'Set water-deck.stl on its plinth. Paint the paving, seal the basin and leak-test it before any resin goes in.' },
+    { label: 'Resin', show: /^water-/, resin: true, view: [0.55, 0.6, 620, [-12, -85, 5]],
+      text: 'Pour resin to 2 mm below the rim, about 167 mL, and let it cure fully. Nothing is set into it.' },
+    { label: 'Sill and brace', show: /^(water-|door-sill|ribbon-channel|pump-house$)/, resin: true, view: [0.9, 0.55, 720, [-10, -75, -45]],
+      text: 'Screw the cable cover to the back of the sill and set both on the cured resin. The far end steps over the rim and screws to the pump house from inside.' },
+    { label: 'Door and hardware', show: /./, resin: true, hw: true, view: VIEWS.whole,
+      text: 'Drop the tongue under the frame into the sill slot, load the display and hardware from the back, and hang the door. Every wire runs above the resin.' }
+  ];
+
+  function geometry(b64) {
+    var bin = atob(b64), pos = new Float32Array(bin.length / 2), raw = new Int16Array(1), i;
+    for (i = 0; i < pos.length; i++) { raw[0] = bin.charCodeAt(2 * i) | bin.charCodeAt(2 * i + 1) << 8; pos[i] = raw[0] / 100; }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();   // unindexed triangles, so every face stays flat
+    g.computeBoundingBox();
+    return g;
+  }
+
+  var scene = new THREE.Scene();
+  var hinge = new THREE.Group();                  // the pin axis of the two printed hinges
+  hinge.position.set(49.2, 0, 4.9);
+  scene.add(hinge);
+  var edgeMat = new THREE.LineBasicMaterial({ color: 0x1A201C, transparent: true, opacity: 0.45 });
+  var prints = [], hardware = [], pickable = [], bolt;
+  var resin = new THREE.Mesh(new THREE.BoxGeometry(206, 4.6, 206),
+    new THREE.MeshLambertMaterial({ color: 0x5FB3B5, transparent: true, opacity: 0.55, depthWrite: false }));
+  resin.position.set(-14.06, -90.11, 5.13);       // top face at the pour line, 2 mm below the rim
+  scene.add(resin);
+  COMPONENTS.forEach(function (c) { c.meshes = []; c.box = new THREE.Box3(); });
+  var looms = COMPONENTS[COMPONENTS.length - 1];
+
+  window.FIT.forEach(function (item) {
+    var geo = geometry(item.v);
+    var mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: item.c }));
+    mesh.userData = item;
+    if (item.k !== 'cable' && !ROUGH.test(item.n)) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
+    if (item.m) { mesh.position.set(-49.2, 0, -4.9); hinge.add(mesh); } else scene.add(mesh);
+    pickable.push(mesh);
+    if (item.n === 'Retracting bolt') bolt = mesh;
+    if (item.k === 'print') { prints.push(mesh); return; }
+    var comp = item.k === 'cable' ? looms : COMPONENTS.filter(function (c) { return c.re.test(item.n); })[0];
+    if (!comp) { console.warn('No component claims', item.n); return; }
+    hardware.push(mesh);
+    comp.meshes.push(mesh);
+    mesh.userData.comp = comp;
+    if (item.k === 'hw') comp.box.union(geo.boundingBox);
+  });
+
+  function mm(v) { return String(+v.toFixed(v < 10 ? 1 : 0)); }
+  var list = $('parts'), labelBox = $('labels'), labels = [];
+  COMPONENTS.forEach(function (c, i) {
+    var s = c.box.getSize(new THREE.Vector3());
+    c.size = c === looms ? '4 bundles' : c.meshes.length ? mm(s.x) + ' × ' + mm(s.z) + ' × ' + mm(s.y) : 'not in the CAD';
+    c.centre = c.at ? new THREE.Vector3().fromArray(c.at) : c.box.getCenter(new THREE.Vector3());
+    c.row = document.createElement('li');
+    c.row.innerHTML = '<span class="num">' + (i + 1) + '</span><button type="button">' + c.name + '</button>' +
+      '<span class="meta">' + c.home + ' · ' + c.size + '</span><p class="note">' + c.note + '</p>';
+    c.row.querySelector('button').addEventListener('click', function () { select(c); });
+    list.appendChild(c.row);
+    c.chip = document.createElement('span');
+    c.chip.textContent = i + 1;
+    if (!c.meshes.length) return;                 // nothing in the model to pin a number to
+    labelBox.appendChild(c.chip);
+    labels.push({ el: c.chip, pos: c.centre });
+  });
+
+  var cur = { az: 2.55, el: 0.5, R: 700, t: new THREE.Vector3(-10, -25, -60) };
+  var goal = { az: cur.az, el: cur.el, R: cur.R, t: cur.t.clone() };
+  function look(view, target, R) {
+    goal.az = view[0]; goal.el = view[1]; goal.R = R || view[2];
+    goal.t.fromArray(target ? target.toArray() : view[3]);
+  }
+
+  var chosen = null, picked = $('picked');
+  function select(comp, piece) {
+    if (chosen) {
+      chosen.meshes.forEach(function (m) { m.material.color.set(m.userData.c); });
+      chosen.row.classList.remove('on'); chosen.chip.classList.remove('on');
+    }
+    chosen = comp;
+    var accent = getComputedStyle(document.documentElement).getPropertyValue('--door').trim();
+    comp.meshes.forEach(function (m) { m.material.color.set(accent); });
+    comp.row.classList.add('on'); comp.chip.classList.add('on');
+    var n = COMPONENTS.indexOf(comp) + 1;
+    var placed = comp.meshes.length;
+    picked.textContent = !placed ? n + ' · ' + comp.name + ' has no position in the CAD model yet. It has to face the visitor.'
+      : piece && piece.ends
+      ? piece.n + ': ' + piece.ends + ', ' + Math.round(piece.mm) + ' mm along the route. Part of ' + n + ' · ' + comp.name + '.'
+      : (piece ? piece.n + ', part of ' : '') + n + ' · ' + comp.name + ' goes in ' + comp.home + '. Envelope ' + comp.size + (comp === looms ? '.' : ' mm.');
+    if (!piece) {                                 // chosen from the list: uncover it and fly there
+      $('covers').checked = false;
+      if (comp === COMPONENTS[1]) $('screen').checked = true;   // asking for the display brings it back
+      setStep(STEPS.length - 1);
+      if (!placed) return look(VIEWS.visitor);
+      var s = comp.box.getSize(new THREE.Vector3());
+      look(VIEWS[comp.view], comp.centre, comp === looms ? 400 : Math.max(130, Math.min(420, Math.max(s.x, s.y, s.z) * 4.5)));
+    }
+  }
+
+  function dress() {
+    var covers = $('covers').checked, xray = $('xray').checked, step = STEPS[stepNow];
+    prints.forEach(function (m) {
+      m.visible = $('printed').checked && step.show.test(m.userData.n) && (covers || !COVERS.test(m.userData.n));
+      m.material.transparent = xray; m.material.opacity = xray ? 0.2 : 1; m.material.depthWrite = !xray;
+    });
+    hardware.forEach(function (m) {
+      m.visible = !!step.hw && (m.userData.comp !== COMPONENTS[1] || $('screen').checked) && (m.userData.k !== 'cable' || $('cables').checked);
+    });
+    COMPONENTS[1].chip.hidden = !$('screen').checked;
+    resin.visible = !!step.resin && $('printed').checked;
+    labelBox.hidden = !$('numbers').checked || !step.hw;
+  }
+  ['covers', 'xray', 'screen', 'printed', 'cables', 'numbers'].forEach(function (id) { $(id).addEventListener('change', dress); });
+
+  var stepNow, stepBox = $('steps');
+  function setStep(i) {
+    stepNow = i;
+    [].forEach.call(stepBox.children, function (b, j) { b.setAttribute('aria-pressed', j === i); });
+    $('stepText').textContent = STEPS[i].text;
+    if (!STEPS[i].hw) $('covers').checked = true; // the cable cover is the brace, so it shows while building up
+    dress();
+  }
+  STEPS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = (i + 1) + ' · ' + s.label;
+    b.addEventListener('click', function () { setStep(i); look(s.view); });
+    stepBox.appendChild(b);
+  });
+  setStep(STEPS.length - 1);
+
+  var stage = $('stage'), canvas = $('view'), doorIn = $('door'), renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }); }
+  catch (e) { $('nogl').hidden = false; labelBox.hidden = true; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var camera = new THREE.PerspectiveCamera(32, 4 / 3, 5, 5000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc8ccc8, 0.95));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.3);
+  sun.position.set(300, 600, 500);
+  scene.add(sun);
+  var table = new THREE.Mesh(new THREE.CircleGeometry(430, 64), new THREE.MeshLambertMaterial());
+  table.rotation.x = -Math.PI / 2;
+  table.position.y = -121.4;
+  scene.add(table);
+
+  function theme() {
+    var cs = getComputedStyle(document.documentElement);
+    renderer.setClearColor(new THREE.Color(cs.getPropertyValue('--surface').trim()));
+    table.material.color.set(cs.getPropertyValue('--table').trim());
+  }
+  theme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+  new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  var ease = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.18;
+  function turn(daz, del, snap) {
+    goal.az += daz;
+    goal.el = Math.max(-0.3, Math.min(1.5, goal.el + del));
+    if (snap) { cur.az = goal.az; cur.el = goal.el; }
+  }
+  function zoom(f) { goal.R = Math.max(60, Math.min(900, goal.R * f)); }
+  var last = null, moved = 0, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', function (e) { last = e; moved = 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!last) return;
+    moved += Math.abs(e.clientX - last.clientX) + Math.abs(e.clientY - last.clientY);
+    turn(-(e.clientX - last.clientX) * 0.008, (e.clientY - last.clientY) * 0.008, true);
+    last = e;
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    last = null;
+    if (moved > 5) return;                        // a drag, not a click
+    var r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+    ray.setFromCamera(ndc, camera);
+    var see = $('xray').checked;                  // see-through prints do not block a click
+    var hit = ray.intersectObjects(pickable.filter(function (m) { return m.visible && !(see && m.userData.k === 'print'); }))[0];
+    if (!hit) return;
+    var item = hit.object.userData;
+    if (item.comp) select(item.comp, item);
+    else picked.textContent = item.n + '.stl, printed part.';
+  });
+  canvas.addEventListener('pointercancel', function () { last = null; });
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); }, { passive: false });
+  canvas.addEventListener('keydown', function (e) {
+    var k = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+    if (k) { turn(k[0], k[1]); e.preventDefault(); }
+    if (e.key === '+' || e.key === '=') zoom(0.8);
+    if (e.key === '-') zoom(1.25);
+  });
+  $('zoomIn').addEventListener('click', function () { zoom(0.75); });
+  $('zoomOut').addEventListener('click', function () { zoom(1.33); });
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () { look(VIEWS[b.dataset.view]); });
+  });
+  doorIn.addEventListener('input', function () { $('doorOut').textContent = doorIn.value + '°'; });
+
+  var W = 1, H = 1, v = new THREE.Vector3();
+  new ResizeObserver(function () {
+    W = stage.clientWidth; H = stage.clientHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+  }).observe(stage);
+
+  (function frame() {
+    cur.az += (goal.az - cur.az) * ease;
+    cur.el += (goal.el - cur.el) * ease;
+    cur.R += (goal.R - cur.R) * ease;
+    cur.t.lerp(goal.t, ease);
+    camera.position.set(cur.t.x + cur.R * Math.cos(cur.el) * Math.sin(cur.az), cur.t.y + cur.R * Math.sin(cur.el), cur.t.z + cur.R * Math.cos(cur.el) * Math.cos(cur.az));
+    camera.lookAt(cur.t);
+    hinge.rotation.y = doorIn.value * Math.PI / 180;   // positive swings the latch edge toward +z, the visitor
+    bolt.position.y = doorIn.value > 0 ? 4.4 : 0;      // the servo lifts the bolt clear before the door moves
+    renderer.render(scene, camera);
+    labels.forEach(function (l) {
+      v.copy(l.pos).project(camera);
+      l.el.style.display = v.z > 1 ? 'none' : '';
+      l.el.style.transform = 'translate(calc(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px - 50%), calc(' + ((1 - v.y) / 2 * H).toFixed(1) + 'px - 50%))';
+    });
+    requestAnimationFrame(frame);
+  })();
+})();
+</script>
+</body>
+</html>

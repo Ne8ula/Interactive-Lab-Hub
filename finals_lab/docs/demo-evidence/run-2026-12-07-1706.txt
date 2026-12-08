@@ -1,0 +1,75 @@
+ne8ula@vaultpi:~ $ fusion_hat speaker enable && aplay -D pulse ~/door-bench/voice/invite-fb17ec12208a.wav
+Enable Fusion-HAT speaker.
+Playing WAVE '/home/ne8ula/door-bench/voice/invite-fb17ec12208a.wav' : Signed 16 bit Little Endian, Rate 24000 Hz, Mono
+ne8ula@vaultpi:~ $ python3 ~/door-bench/atlas-pi-test/run.py --speaker pulse --mic hat
+24 room films ready
+Phone check on the same Wi-Fi: http://192.168.1.174:8091/proud.gif
+Enable Fusion-HAT speaker.
+Operator: s = status, r = reset, q = quit
+Reed pass counting starts CLOSED. If out of sync, fully shut the door and type sync-closed.
+IDLE -> INVITED  [session 1]
+All right, mate? Give the door two quick knocks.
+Knock 1/2
+Knock 1/2
+Knock 2/2 (0.33 s apart)
+INVITED -> LISTENING  [session 1]
+How are you feeling today, then? Tell me in one sentence.
+Listening for your sentence (up to 8 seconds).
+All right, give me a tick. Let me think of a place for you.
+Room selected: bored
+LISTENING -> PREPARING  [session 1]
+PREPARING -> READY  [session 1]
+Okay, you can open the door now.
+Time dragging? Bet that patch of sun reaches the scuff before anyone calls your name.
+READY -> OPEN  [session 1]
+OPEN -> IDLE  [session 1]
+q
+ne8ula@vaultpi:~ $ python3 ~/door-bench/atlas-pi-test/run.py --speaker pulse --mic hat
+24 room films ready
+Phone check on the same Wi-Fi: http://192.168.1.174:8091/proud.gif
+Enable Fusion-HAT speaker.
+Operator: s = status, r = reset, q = quit
+Reed pass counting starts CLOSED. If out of sync, fully shut the door and type sync-closed.
+IDLE -> INVITED  [session 1]
+All right, mate? Give the door two quick knocks.
+Knock 1/2
+Knock 2/2 (0.22 s apart)
+INVITED -> LISTENING  [session 1]
+How are you feeling today, then? Tell me in one sentence.
+Listening for your sentence (up to 8 seconds).
+All right, give me a tick. Let me think of a place for you.
+Room selected: awful
+LISTENING -> PREPARING  [session 1]
+PREPARING -> READY  [session 1]
+Okay, you can open the door now.
+READY -> OPEN  [session 1]
+Gimme a moment.
+This way, then.
+Nearly there, mate.
+What a rotten day. This breakfast room's had one too. Even the lemon's afloat.
+Fancy keeping this room? Scan the QR code with your phone.
+All done? Pull the door closed when you're ready. Cheers.
+OPEN -> IDLE  [session 1]
+IDLE -> INVITED  [session 2]
+All right, mate? Give the door two quick knocks.
+Knock 1/2
+Knock 2/2 (0.25 s apart)
+INVITED -> LISTENING  [session 2]
+How are you feeling today, then? Tell me in one sentence.
+Listening for your sentence (up to 8 seconds).
+All right, give me a tick. Let me think of a place for you.
+Room selected: joyful
+LISTENING -> PREPARING  [session 2]
+PREPARING -> READY  [session 2]
+Okay, you can open the door now.
+READY -> OPEN  [session 2]
+Gimme a moment.
+This way, then.
+Nearly there, mate.
+You're full of the joys today. Look at that washing dancing in the sunshine.
+Fancy keeping this room? Scan the QR code with your phone.
+All done? Pull the door closed when you're ready. Cheers.
+192.168.1.197 - - [07/Dec/2026 17:06:21] "GET /joyful.gif HTTP/1.1" 200 -
+192.168.1.197 - - [07/Dec/2026 17:06:23] code 404, message File not found
+192.168.1.197 - - [07/Dec/2026 17:06:23] "GET /favicon.ico HTTP/1.1" 404 -
+OPEN -> IDLE  [session 2]

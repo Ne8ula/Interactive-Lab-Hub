@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas room · Anywhere Door</title><link rel="stylesheet" href="/style.css">
+<style>.room-controls{text-align:center}.room-controls p{margin:.5rem 0}.room-controls a{color:inherit}.room-controls button{margin:6px}.room-controls [hidden]{display:none}.panel{touch-action:none}.bench:fullscreen{background:#101511;width:100%;padding:0}.bench:fullscreen .frame{height:100%;width:auto;aspect-ratio:9/16;max-width:100%;padding:0;border:0}.bench:fullscreen .panel{height:100%}.bench:fullscreen .room-controls{display:none}</style></head>
+<body><main class="bench"><div class="frame"><div class="panel" tabindex="0" aria-label="Atlas room. Drag to look around or use the arrow keys."><canvas id="view" width="720" height="1280"></canvas><span class="mask"></span></div></div>
+<div class="room-controls"><p id="status" role="status">Loading room geometry…</p>
+<button id="start" disabled>Generate Atlas room</button><button id="fullscreen">Full screen</button>
+<a id="download" hidden download="anywhere-door-room.gif">Save room GIF</a> <a href="/rooms">Exhibit rooms</a> · <a href="/new">New destination</a></div></main>
+<script type="module" src="/card-assets/room.js"></script></body></html>

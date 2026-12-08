@@ -1,0 +1,24 @@
+ne8ula@vaultpi:~/door-bench $ cd ~/door-bench
+~/door/bin/python exhibit.py --reed-pass --demo-clip rehearsal/rehearsal.mp4 --speaker pulse --mic pulse
+REHEARSAL: all 24 labels use rehearsal/rehearsal.mp4
+Operator: s = status, r = reset, q = quit
+Reed pass counting starts CLOSED. If out of sync, fully shut the door and type sync-closed.
+IDLE -> INVITED  [session 1]
+Hey! Knock on the door!
+Knock 1/2
+Knock 2/2 (0.26 s apart)
+INVITED -> LISTENING  [session 1]
+How are you feeling today? Tell me in one sentence.
+Listening for your sentence (8 seconds).
+Room selected: joyful
+LISTENING -> PREPARING  [session 1]
+PREPARING -> READY  [session 1]
+Okay, you can open the door now.
+READY -> OPEN  [session 1]
+OPEN -> IDLE  [session 1]
+q
+ne8ula@vaultpi:~/door-bench $ sudo poweroff
+
+Broadcast message from root@vaultpi on pts/1 (Mon 2026-12-07 13:48:11 EST):
+
+The system will power off now!

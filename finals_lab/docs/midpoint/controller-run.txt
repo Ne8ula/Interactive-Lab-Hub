@@ -1,0 +1,49 @@
+17:07:52  -           -> IDLE        after   0.0s  startup  [session 0]
+   led off
+   REJECTED WORLD_READY session=0 in IDLE, bolt not moved
+   knock
+17:07:52  IDLE        -> LISTENING   after   2.4s  double knock  [session 1]
+   led dim
+   REJECTED WORLD_READY session=1 in LISTENING, bolt not moved
+17:07:52  LISTENING   -> PREPARING   after   1.6s  destination chosen  [session 1]
+   led pulse
+   REJECTED WORLD_READY session=0 in PREPARING, bolt not moved
+17:07:52  PREPARING   -> READY       after   2.0s  WORLD_READY accepted  [session 1]
+   led on
+17:07:52  READY       -> OPEN        after   1.0s  door opened  [session 1]
+   led on
+17:07:52  OPEN        -> VERIFY_LOCK after   2.0s  door closed  [session 1]
+   led off
+17:07:52  VERIFY_LOCK -> ERROR       after   6.0s  not latched  [session 1]
+   led blink
+17:07:52  ERROR       -> VERIFY_LOCK after   1.0s  operator reset  [session 1]
+   led off
+17:07:52  VERIFY_LOCK -> IDLE        after   0.0s  closed and latched  [session 1]
+   led off
+   knock
+17:07:52  IDLE        -> LISTENING   after   4.4s  double knock  [session 2]
+   led dim
+17:07:52  LISTENING   -> PREPARING   after   0.6s  destination chosen  [session 2]
+   led pulse
+17:07:52  PREPARING   -> READY       after   1.0s  WORLD_READY accepted  [session 2]
+   led on
+17:07:52  READY       -> OPEN        after   1.0s  door opened  [session 2]
+   led on
+17:07:52  OPEN        -> VERIFY_LOCK after   7.0s  door closed  [session 2]
+   led off
+17:07:52  VERIFY_LOCK -> IDLE        after   0.1s  closed and latched  [session 2]
+   led off
+   knock
+17:07:52  IDLE        -> LISTENING   after  10.3s  double knock  [session 3]
+   led dim
+17:07:52  LISTENING   -> PREPARING   after   0.6s  destination chosen  [session 3]
+   led pulse
+17:07:52  PREPARING   -> READY       after   1.0s  WORLD_READY accepted  [session 3]
+   led on
+17:07:52  READY       -> VERIFY_LOCK after  31.0s  nobody opened it  [session 3]
+   led off
+17:07:52  VERIFY_LOCK -> IDLE        after   1.0s  closed and latched  [session 3]
+   led off
+17:07:52  IDLE        -> ERROR       after   6.0s  door opened while locked  [session 3]
+   led blink
+self-test passed

@@ -1,0 +1,231 @@
+<title>Anywhere Door Assembly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column, the 3D stage first, controls directly under it. Same tokens as the build guide. */
+:root {
+  --bg: #F3F5F2; --surface: #FFFFFF; --fg: #1A201C; --muted: #5A655E; --line: #C8D0CA;
+  --table: #DDE3DD; --door: #E27A9F; --latch: #2E7D5B;
+  --sans: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131714; --surface: #1B201C; --fg: #E5EAE5; --muted: #98A39B; --line: #353F38;
+    --table: #3A443D; --door: #E88BAC; --latch: #6BC59A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131714; --surface: #1B201C; --fg: #E5EAE5; --muted: #98A39B; --line: #353F38;
+  --table: #3A443D; --door: #E88BAC; --latch: #6BC59A; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); }
+.page { max-width: 860px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px; }
+header, section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+h1 { font-size: 34px; line-height: 1.1; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 20px; line-height: 1.2; font-weight: 600; margin: 12px 0 0; }
+p, ul { margin: 0; max-width: 68ch; }
+ul { padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+a { color: inherit; }
+.stage { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: var(--surface); border: 1px solid var(--line); }
+@media (max-width: 520px) { .stage { aspect-ratio: 1 / 1; } }
+#view { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+#view:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 11px/1.3 var(--mono);
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); padding: 1px 6px; }
+#nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+#nogl[hidden], #labels[hidden] { display: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; font-size: 14px; }
+.controls label { display: flex; align-items: center; gap: 8px; }
+.controls input[type="range"] { width: 180px; max-width: 46vw; accent-color: var(--door); }
+.controls input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--latch); }
+output { font: 13px var(--mono); min-width: 4ch; }
+.views { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 500 14px var(--sans); color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 5px 12px; cursor: pointer; }
+button:hover { border-color: var(--fg); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 14px; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Anywhere Door assembly</h1>
+    <p>The foam-board shell on its own: base, frame, door and knob at true proportions. Sizes are in mm.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D model of the door prototype shell. A pink door 98 by 196 mm hangs in a white frame that stands on a hollow base 260 wide, 180 deep and 80 high. Drag or use the arrow keys to turn it."></canvas>
+    <div id="labels"></div>
+    <p id="nogl" hidden>This device could not start the 3D view. The front, top and side drawings in the build guide show the same assembly.</p>
+  </div>
+
+  <div class="controls">
+    <label for="door">Door <input type="range" id="door" min="0" max="110" value="40"><output id="doorOut" for="door">40°</output></label>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-az="0.5" data-el="0.42">Visitor</button>
+      <button type="button" data-az="0" data-el="0.04">Front</button>
+      <button type="button" data-az="0" data-el="1.5">Top</button>
+      <button type="button" data-az="2.7" data-el="0.3">Back</button>
+    </div>
+    <label for="sizes"><input type="checkbox" id="sizes" checked> Sizes and labels</label>
+  </div>
+  <p class="hint">Drag the model to turn it. The door opens toward the visitor and its swing stays over the base.</p>
+
+  <section>
+    <h2>What the visitor touches</h2>
+    <ul>
+      <li><b>The door face.</b> They knock on it twice to wake it.</li>
+      <li><b>The knob.</b> A fixed handle that does not turn. They pull it once the latch lets go.</li>
+      <li><b>The doorway.</b> Behind the open door is a 90 × 195 opening. The screen will sit in the 60 mm of base behind it.</li>
+    </ul>
+    <p class="hint">Left out of this view: the bolt and strike tab, servo, sensors and tape hinge. They are placed in the <a href="door-prototype-build.html">build guide</a>.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var stage = document.getElementById('stage'), canvas = document.getElementById('view');
+  var doorIn = document.getElementById('door'), doorOut = document.getElementById('doorOut');
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }); }
+  catch (e) { document.getElementById('nogl').hidden = false; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(32, 4 / 3, 10, 5000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc8ccc8, 0.95));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.3);
+  sun.position.set(300, 600, 500);
+  scene.add(sun);
+
+  // The object keeps its real colours in both themes; only the stage follows the theme.
+  var BOARD = 0xECEFEA, DOOR = 0xE27A9F, HARDBOARD = 0xB89C78, KNOB = 0x3A3F3B;
+  var edgeMat = new THREE.LineBasicMaterial({ color: 0x1A201C, transparent: true, opacity: 0.55 });
+
+  function add(geo, color, parent) {
+    var m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: color }));
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
+    (parent || scene).add(m);
+    return m;
+  }
+  function box(w, h, d, x, y, z, color, parent) {
+    add(new THREE.BoxGeometry(w, h, d), color, parent).position.set(x, y, z);
+  }
+  function extrude(points, color) {
+    var s = new THREE.Shape();
+    points.forEach(function (p, i) { i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]); });
+    return add(new THREE.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false }), color);
+  }
+  function arch(w, h, ow, oh, z) {
+    extrude([[-w / 2, 0], [-ow / 2, 0], [-ow / 2, oh], [ow / 2, oh], [ow / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]], BOARD).position.z = z;
+  }
+
+  // Units are mm. y = 0 is the base top, +z is toward the visitor.
+  box(260, 5, 180, 0, -77.5, 0, HARDBOARD);       // baseboard
+  box(260, 70, 5, 0, -40, 87.5, BOARD);           // front wall
+  box(5, 70, 175, -127.5, -40, -2.5, BOARD);      // side walls, rear left open
+  box(5, 70, 175, 127.5, -40, -2.5, BOARD);
+  box(260, 5, 180, 0, -2.5, 0, BOARD);            // top plate
+  arch(140, 220, 100, 200, -25);                  // frame front layer, face 110 back from the front edge
+  arch(140, 220, 90, 195, -30);                   // back layer: its 5 mm overlap is the door stop
+  [-60, 60].forEach(function (x) {                // gussets behind the jambs
+    var g = extrude([[0, 0], [40, 0], [0, 40]], BOARD);
+    g.rotation.y = Math.PI / 2;
+    g.position.set(x - 2.5, 0, -30);
+  });
+
+  var hinge = new THREE.Group();                  // front-left edge of the door, where the tape goes
+  hinge.position.set(-49, 0, -20);
+  scene.add(hinge);
+  box(98, 196, 5, 49, 101, -2.5, DOOR, hinge);
+  var knobMat = new THREE.MeshLambertMaterial({ color: KNOB });
+  var knob = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 16), knobMat);
+  knob.position.set(78, 101, 9);
+  var stem = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6, 16), knobMat);
+  stem.rotation.x = Math.PI / 2;
+  stem.position.set(78, 101, 3);
+  hinge.add(knob, stem);
+
+  var table = new THREE.Mesh(new THREE.CircleGeometry(430, 64), new THREE.MeshLambertMaterial());
+  table.rotation.x = -Math.PI / 2;
+  table.position.y = -80.4;
+  scene.add(table);
+
+  function theme() {
+    var cs = getComputedStyle(document.documentElement);
+    renderer.setClearColor(new THREE.Color(cs.getPropertyValue('--surface').trim()));
+    table.material.color.set(cs.getPropertyValue('--table').trim());
+  }
+  theme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+  new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  var labelBox = document.getElementById('labels');
+  var labels = [
+    ['260', 0, -80, 97], ['180', 137, -80, 0], ['80', 137, -40, 92],
+    ['frame 140 × 220', 0, 233, -25], ['110 in front of the door', -70, 0, 60], ['open rear', 0, -40, -97],
+    ['door 98 × 196, knock here', 49, 160, 2, hinge], ['knob, pull', 78, 82, 12, hinge]
+  ].map(function (l) {
+    var el = document.createElement('span');
+    el.textContent = l[0];
+    labelBox.appendChild(el);
+    return { el: el, pos: new THREE.Vector3(l[1], l[2], l[3]), parent: l[4] };
+  });
+  document.getElementById('sizes').addEventListener('change', function (e) { labelBox.hidden = !e.target.checked; });
+
+  var cur = { az: 0.5, el: 0.42 }, goal = { az: 0.5, el: 0.42 };
+  var R = 820, target = new THREE.Vector3(0, 70, 0), v = new THREE.Vector3();
+  var ease = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.18;
+
+  function turn(daz, del, snap) {
+    goal.az += daz;
+    goal.el = Math.max(-0.1, Math.min(1.5, goal.el + del));
+    if (snap) { cur.az = goal.az; cur.el = goal.el; }
+  }
+  var last = null;
+  canvas.addEventListener('pointerdown', function (e) { last = e; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!last) return;
+    turn(-(e.clientX - last.clientX) * 0.008, (e.clientY - last.clientY) * 0.008, true);
+    last = e;
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { canvas.addEventListener(n, function () { last = null; }); });
+  canvas.addEventListener('keydown', function (e) {
+    var k = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+    if (k) { turn(k[0], k[1]); e.preventDefault(); }
+  });
+  document.querySelectorAll('.views button').forEach(function (b) {
+    b.addEventListener('click', function () { goal.az = +b.dataset.az; goal.el = +b.dataset.el; });
+  });
+  doorIn.addEventListener('input', function () { doorOut.textContent = doorIn.value + '°'; });
+
+  var W = 1, H = 1;
+  new ResizeObserver(function () {
+    W = stage.clientWidth; H = stage.clientHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+  }).observe(stage);
+
+  (function frame() {
+    cur.az += (goal.az - cur.az) * ease;
+    cur.el += (goal.el - cur.el) * ease;
+    camera.position.set(R * Math.cos(cur.el) * Math.sin(cur.az), target.y + R * Math.sin(cur.el), R * Math.cos(cur.el) * Math.cos(cur.az));
+    camera.lookAt(target);
+    hinge.rotation.y = -doorIn.value * Math.PI / 180;   // negative swings the latch edge toward +z, the visitor
+    renderer.render(scene, camera);
+    labels.forEach(function (l) {
+      v.copy(l.pos);
+      if (l.parent) l.parent.localToWorld(v);
+      v.project(camera);
+      l.el.style.transform = 'translate(calc(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px - 50%), calc(' + ((1 - v.y) / 2 * H).toFixed(1) + 'px - 50%))';
+    });
+    requestAnimationFrame(frame);
+  })();
+})();
+</script>

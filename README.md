@@ -18,6 +18,6 @@ Lab 3. Chatterboxes
 
 [Lab 6. Little Interactions Everywhere — Shared Garden](Lab%206/)
 
-Final Project
+[Final Project. Anywhere Door](finals_lab/)
 
 

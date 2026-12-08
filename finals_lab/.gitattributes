@@ -1,0 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+*.command text eol=lf
+# ThreeUI registered files are checked against upstream byte-level hashes.
+pc-controller/keepsake/vendor/** -text

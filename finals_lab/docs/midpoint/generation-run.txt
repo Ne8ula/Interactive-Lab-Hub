@@ -1,0 +1,45 @@
+Anywhere Door / saved generation records
+
+Read from the local visit ledger and verified against each saved room.
+
+A winter garden after rain, with a red camellia tree, a winding stone path and a small reflecting pool beneath a glass conservatory roof.
+Visit e51ee8d8-6b66-4509-922c-7b45d12a0a2c
+Generation ready / Room ready
+6 saved color and depth pairs
+openai.png / 2076536 bytes
+rough-cloud.bin / 452376 bytes
+room.spz / 8273612 bytes
+room-surfaces.glb / 11753548 bytes
+room-surfaces.gif / 5747557 bytes
+width=360
+height=640
+duration=3.600000
+nb_frames=36
+
+A red armchair in a reading room
+Visit bc28c51d-0e38-4b45-a130-0bf61cf3525d
+Generation ready / Room ready
+12 saved color and depth pairs
+openai.png / 1773484 bytes
+rough-cloud.bin / 452376 bytes
+room.spz / 8258942 bytes
+room-surfaces.glb / 28479672 bytes
+room-surfaces.gif / 5626163 bytes
+width=360
+height=640
+duration=3.600000
+nb_frames=36
+
+Ancient egypt submerged under water
+Visit 1d4050e4-cdf5-4d95-a856-fdc263e4b0a5
+Generation ready / Room ready
+12 saved color and depth pairs
+openai.png / 1834317 bytes
+rough-cloud.bin / 452376 bytes
+room.spz / 8513720 bytes
+room-surfaces.glb / 30556792 bytes
+room-surfaces.gif / 5554192 bytes
+width=360
+height=640
+duration=3.600000
+nb_frames=36

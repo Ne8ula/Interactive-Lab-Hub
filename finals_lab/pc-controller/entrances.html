@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101918">
+  <title>Entrance studies · Anywhere Door</title>
+  <style>
+    :root { color-scheme:dark; font:16px/1.45 system-ui,sans-serif; background:#101918; color:#ebe9d9; }
+    * { box-sizing:border-box; }
+    body { max-width:1536px; margin:auto; padding:clamp(20px,4vw,62px); }
+    header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:16px; margin:0 0 25px; }
+    h1 { font:normal clamp(30px,4.5vw,62px)/1 Georgia,serif; letter-spacing:-.04em; margin:0; }
+    button { font:inherit; color:inherit; padding:8px 18px; border:1px solid #69796c; border-radius:5px; background:#1a2724; cursor:pointer; }
+    button:hover { background:#293a33; }
+    button:focus-visible { outline:2px solid #ffe1a9; outline-offset:3px; }
+    section { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,2vw,28px); }
+    figure { margin:0; }
+    canvas { display:block; width:100%; height:auto; background:#0d1c1c; border:1px solid #45534a; }
+    figcaption { margin:10px 0 16px; font:normal clamp(18px,2.1vw,31px)/1.22 Georgia,serif; }
+    figcaption a { display:block; width:fit-content; margin-top:6px; color:#bec7b4; font:14px/1.5 system-ui,sans-serif; text-underline-offset:3px; }
+    @media (max-width:780px) { section { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+  <header><h1>Entrance studies</h1><button id="replay" type="button">Replay all</button></header>
+  <section aria-label="Four winter garden entrances"></section>
+  <script type="module">
+    import { W,H,garden } from './scene.js';
+    import { createEntrance,entrances } from './entrance.js';
+    import { panel } from './vision.mjs';
+    const world=garden(319), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const films={
+      sounding:'https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261130_162339_a15def11-a619-4c1e-a78c-04a7f92f778f.mp4',
+      filings:'https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261130_162338_915945c0-7fa5-4ba0-bda2-dff20b24ac48.mp4',
+      capillary:'https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261130_162338_cec9b3db-ac9f-41ed-9a91-b69742f89abe.mp4',
+      contact:'https://d8j0ntlcm91z4.cloudfront.net/user_3JQcg0lpuLRmMYlw2kMLD31scnz/hf_20261130_162339_3f2611cf-882e-4875-a026-20add70a0474.mp4',
+    };
+    const studies=Object.entries(entrances).map(([key,name])=>{
+      const full=document.createElement('canvas');
+      full.width=W; full.height=H;
+      const view=document.createElement('canvas');
+      view.width=Math.round(W*panel.openingWidth/panel.width);
+      view.height=Math.round(H*panel.openingHeight/panel.height);
+      view.setAttribute('aria-label',name+' loading animation');
+      const figure=document.createElement('figure'),caption=document.createElement('figcaption');
+      caption.textContent=name;
+      const film=document.createElement('a');
+      film.href=films[key]; film.textContent='Watch Higgsfield film'; film.setAttribute('aria-label','Watch '+name+' on film');
+      caption.append(film);
+      figure.append(view,caption);document.querySelector('section').append(figure);
+      return {paint:createEntrance(key),full,ctx:full.getContext('2d'),view,visible:view.getContext('2d')};
+    });
+    let playing;
+    function replay(){
+      cancelAnimationFrame(playing);
+      const start=performance.now();
+      function frame(now){
+        const t=(now-start)/1000, progress=Math.min(1,Math.max(0,(t-2.6)/2.3));
+        for(const s of studies){
+          s.paint(s.ctx,t,progress,world,reduced.matches);
+          s.visible.drawImage(s.full,W*panel.left/panel.width,H*panel.top/panel.height,
+            s.view.width,s.view.height,0,0,s.view.width,s.view.height);
+        }
+        if(progress<1)playing=requestAnimationFrame(frame);
+      }
+      playing=requestAnimationFrame(frame);
+    }
+    document.querySelector('#replay').addEventListener('click',replay);
+    replay();
+  </script>
+</body>
+</html>

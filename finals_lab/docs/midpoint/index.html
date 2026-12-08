@@ -1,0 +1,128 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#213a32">
+<title>Anywhere Door · Midpoint check-in</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<main aria-label="Anywhere Door presentation">
+<section class="slide cover dark" id="title" aria-labelledby="cover-title">
+  <div class="cover-scene" aria-hidden="true"></div>
+  <div class="cover-glass">
+    <div class="kicker">Interactive Lab <span></span> Midpoint check-in</div>
+    <h1 id="cover-title">Anywhere<br><i>Door</i></h1>
+    <p>A miniature door to a place you describe.</p>
+  </div>
+  <div class="cover-object" aria-hidden="true"><img class="leaf" src="door-leaf.png" alt=""><img class="ivy" src="ivy.png" alt=""></div>
+</section>
+
+<section class="slide light concept" id="concept" aria-labelledby="concept-title" hidden>
+  <div class="concept-copy">
+    <div class="kicker">Project concept</div>
+    <h2 id="concept-title">Where would you<br>like to <i>go?</i></h2>
+    <p class="lead">The door invites you to knock, then asks for a place. You might say, “Ancient Egypt, submerged underwater.”</p>
+    <p class="lead">Open the door to watch that place take shape. A tap at the top of the frame opens a GIF you can keep.</p>
+  </div>
+  <figure class="quote-glass">
+    <img src="temple.webp" alt="A stone sarcophagus and painted columns in a sunken Egyptian temple, with shafts of light falling through the water">
+    <figcaption><span>Generated destination</span><em>The sunken temple</em></figcaption>
+  </figure>
+</section>
+
+<section class="slide dark system" id="system" aria-labelledby="system-title" hidden>
+  <header><div class="kicker">Technical diagram · intended flow</div><h2 id="system-title">How the door <i>works</i></h2></header>
+  <div class="flow">
+    <div><span class="flow-label">At the door</span><h3>Approach &amp; knock</h3><p>The distance sensor cues the speaker to ask for a knock. After two knocks, it asks where to go.</p></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div><span class="flow-label">Pi ↔ PC</span><h3>Speak &amp; open</h3><p>The mic captures one sentence. The PC processes it, the Pi releases the latch, and opening the door starts the display.</p></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div><span class="flow-label">After the reveal</span><h3>Tap the frame</h3><p>The speaker invites a phone tap. NFC at the top of the frame opens this visit’s GIF.</p></div>
+  </div>
+  <div class="strip-caption">Inside the 7-inch display</div>
+  <ol class="image-flow">
+    <li><img src="passage.webp" alt=""><span>Loading animation</span></li>
+    <li><img src="cloud.webp" alt=""><span>First image → points</span></li>
+    <li><img src="splat.webp" alt=""><span>Points → Atlas splat</span></li>
+    <li><img src="room.webp" alt=""><span>Refined room</span></li>
+  </ol>
+</section>
+
+<section class="slide light progress" id="progress" aria-labelledby="progress-title" hidden>
+  <header><div class="kicker">Current functional progress</div><h2 id="progress-title">What works <i>today</i></h2></header>
+  <div class="progress-body">
+    <div class="checklist"><ul>
+      <li>Rehearsed the approach, knock, voice prompts and frame tap in simulation.</li>
+      <li>Tested the door switches, servo commands and light cues with simulated pins.</li>
+      <li>Exported 13 printable parts and checked the full door swing in Blender.</li>
+      <li>Generated a winter garden, a reading room and a sunken Egyptian temple.</li>
+      <li>Explored the finished room in the browser and downloaded its animated GIF.</li>
+    </ul><p class="pending">Next on the bench is a print fit check and a visit with all devices connected.</p></div>
+    <div class="evidence glass"><div class="tabs" role="group" aria-label="Choose evidence">
+      <button type="button" data-evidence="signals" aria-pressed="true">Simulation</button>
+      <button type="button" data-evidence="prints" aria-pressed="false">STL checks</button>
+      <button type="button" data-evidence="worlds" aria-pressed="false">Generation</button>
+    </div>
+    <div id="signals" class="proof"><img class="terminal" src="simulation.png" alt="Captured simulation output shows the approach, knock, destination, door opening and simulated tap returning the saved GIF.">
+      <div class="links"><a href="visit-run.txt" target="_blank" rel="noopener">Visit log ↗</a><a href="controller-run.txt" target="_blank" rel="noopener">Controller log ↗</a><a href="simulate.py" download>Test script ↓</a></div></div>
+    <div id="prints" class="proof" hidden><img class="cad-detail" src="service.webp" alt="Blender service view showing the display cables, Pi and components routed through the base">
+      <p><b>13 closed meshes.</b> The door cleared the frame in 32 poses through 85°.</p><div class="links"><a href="cad-run.txt" target="_blank" rel="noopener">CAD run &amp; hardware inventory ↗</a><a href="../../hardware/cad/single-frame/door-fit-parts.zip" download>13 STLs ↓</a></div></div>
+    <div id="worlds" class="proof" hidden><div class="proof-film"><img src="reference.webp" alt="Generated scene of a red armchair by an arched window"><img src="cloud.webp" alt="The same chair mapped in points"><img src="room.webp" alt="Finished 3D reading room"></div>
+      <p><b>“A red armchair in a reading room.”</b><br>The first pass fills gaps behind objects. Twelve Atlas views refine the room.</p><div class="links"><a href="point-cloud-comparison.jpg" target="_blank" rel="noopener">Before &amp; after ↗</a><a href="generation-run.txt" target="_blank" rel="noopener">Generation records ↗</a></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light physical" id="physical" aria-labelledby="physical-title" hidden>
+  <div class="physical-copy"><div class="kicker">Physical interface · Blender</div><h2 id="physical-title">The tabletop<br><i>door</i></h2>
+    <p class="lead">A hinged ivory door stands in shallow water. Its frame hides the screen and latch.</p>
+    <p class="fine">The distance sensor and frame-top phone tap are the next fit checks. <a href="../mockup/underground-egypt-realtime.mp4" target="_blank" rel="noopener">Watch the typed underground Egypt visit ↗</a></p>
+    <div class="measure"><b>80 × 143 <small>mm</small></b><span>Visible screen opening</span></div>
+    <div class="tabs" role="group" aria-label="Assembly view"><button type="button" data-view="assembly" aria-pressed="true">Closed</button><button type="button" data-view="open" aria-pressed="false">Open</button><button type="button" data-view="service" aria-pressed="false">Inside</button><button type="button" data-view="custom" aria-pressed="false" hidden>Screenshot</button></div>
+  </div>
+  <figure class="model glass"><div class="model-photo"><img id="model-image" src="assembly.webp" alt="Blender render of the closed six-panel door and shallow water tray"></div><figcaption><span id="model-caption">Blender assembly render</span><label class="file-label">Add screenshot<input id="upload" type="file" accept="image/*"></label></figcaption></figure>
+</section>
+
+<section class="slide dark display-slide" id="display" aria-labelledby="display-title" hidden>
+  <div class="display-copy"><div class="kicker">Display HTML</div><h2 id="display-title">Through the<br><i>doorway</i></h2>
+    <p class="lead">Drag to look past the armchair. Nearby background colors fill the gaps behind it as the room forms.</p>
+    <div class="actions"><button data-play-display type="button">Play the reveal</button><a id="live-display" href="http://127.0.0.1:4317/room?visit=bc28c51d-0e38-4b45-a130-0bf61cf3525d" target="_blank" rel="noopener">Open live display ↗</a></div>
+    <p class="fine">New scenes extend beyond all four edges of the display. The live viewer runs on the project PC.</p>
+  </div>
+  <div class="display-well"><video id="display-clip" playsinline muted preload="metadata" poster="display-poster.webp" aria-label="Capture of the HTML room viewer"></video></div>
+</section>
+
+<section class="slide light demo" id="demo" aria-labelledby="demo-title" hidden>
+  <header><div class="kicker">Quick video demo</div><h2 id="demo-title">One visit, <i>start to finish</i></h2></header>
+  <figure><video id="demo-clip" src="one-visit.mp4" controls playsinline preload="metadata" poster="demo-poster.webp" aria-label="One visitor request, with spoken door prompts and the underwater Egypt reveal"><track id="captions" kind="captions" srclang="en" label="English"></video>
+    <figcaption>Simulated door and phone interactions · replay of a completed generation</figcaption></figure>
+</section>
+
+<section class="slide dark closing" id="thanks" aria-labelledby="thanks-title" hidden>
+  <div class="closing-field" aria-hidden="true"></div><div class="closing-glass"><div class="kicker">Anywhere Door</div><h2 id="thanks-title">Thank <i>you</i></h2><p>Questions &amp; discussion</p></div>
+</section>
+</main>
+<nav aria-label="Slide navigation"><div class="nav-title">Anywhere Door</div><div class="nav-buttons">
+<button id="prev" type="button" aria-label="Previous slide" title="Previous slide (←)">←</button><output id="position" aria-live="polite">01 / 08</output><button id="next" type="button" aria-label="Next slide" title="Next slide (→)">→</button><span class="nav-rule"></span><button id="fullscreen" type="button" aria-label="Toggle full screen" title="Full screen (F)">⛶</button></div></nav>
+<script type="text/vtt" id="caption-text">
+WEBVTT
+
+00:00:00.200 --> 00:00:03.350
+Door: Please knock on the door.
+
+00:00:03.650 --> 00:00:04.350
+[Two knocks]
+
+00:00:04.400 --> 00:00:07.200
+Door: What would you like to explore?
+
+00:00:07.650 --> 00:00:11.300
+Visitor: Ancient Egypt submerged under water.
+
+00:00:25.800 --> 00:00:30.550
+Door: Tap your phone at the top of the
+door frame to save your visit.
+</script>
+<script src="deck.js"></script></body></html>
