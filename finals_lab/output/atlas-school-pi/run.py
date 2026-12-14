@@ -10,7 +10,12 @@ from threading import Thread
 def main():
     kit = Path(__file__).resolve().parent
     bench = Path.home() / "door-bench"
-    controller = [str(Path.home() / "door/bin/python"), str(kit / "controller/exhibit.py"),
+    source = kit / "controller/exhibit.py"
+    if not source.is_file():
+        source = kit.parents[1] / "raspberry-pi/exhibit.py"
+    if not source.is_file():
+        sys.exit("Missing exhibit.py. Copy the controller as described in docs/SCHOOL.md.")
+    controller = [str(Path.home() / "door/bin/python"), str(source),
                   "--rooms", str(kit / "rooms"), "--model-cache", str(bench / "models/emotion"),
                   "--speech-model", str(bench / "models/vosk-model-small-en-us-0.15")]
     subprocess.run([*controller, "--check-rooms"], check=True)

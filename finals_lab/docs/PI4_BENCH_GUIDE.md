@@ -4,7 +4,7 @@ For the demo-day configuration, use the piezo, reed, distance sensor, audio and 
 
 **Original bench milestone:** tap a piece of scrap wood twice, type two operator commands, and watch the loose servo turn. Then move the magnet away and back to return to `IDLE` in reed-only mode. You can do the entire test without a printed door.
 
-Steps 1–6 cover the Pi, screen and door mechanics. Steps 7–8 bring up the audio and approach sensor. Step 9 rehearses the emotion-room exhibit using an existing film. Steps 10–11 cover QR pickup and assembly. The [original breadboard drawing](door-prototype-build.html) shows the mechanics connections. The [installation cutaway](../hardware/cad/single-frame/wiring-cutaway.svg) shows where the same cables will go.
+Steps 1–6 cover the Pi, screen and door mechanics. Steps 7–8 bring up the audio and approach sensor. Step 9 rehearses the emotion-room exhibit using an existing film. Steps 10–11 cover QR pickup and assembly. The [bench wiring drawing](../output/step4-wiring/07-complete-bench-wiring-with-approach.png) shows the original mechanics connections. The [installation cutaway](../hardware/cad/single-frame/wiring-cutaway.svg) shows where the same cables will go.
 
 ## 1. Lay out the parts and label the power leads
 
@@ -35,10 +35,9 @@ pinout
 3. On **Windows PowerShell**, open the repo folder. Replace the example login and address below with the ones for your Pi. These commands send just the controller and one saved door clip. The clip gives you a real picture to test on the DSI screen.
 
 ```powershell
-Set-Location 'C:\Users\alexx\Documents\ClaudeAgent\final-lab'
 $piLogin = 'YOUR_USER@PI_IP'
 ssh $piLogin 'mkdir -p ~/door-bench'
-scp .\raspberry-pi\door_proto.py .\docs\entrance-films\observatory.mp4 "${piLogin}:door-bench/"
+scp .\raspberry-pi\door_proto.py .\output\anywhere-door-films\joyful.mp4 "${piLogin}:door-bench/"
 ssh $piLogin
 ```
 
@@ -60,7 +59,7 @@ python3 -m venv --system-site-packages ~/door
 1. With power disconnected, lay the Hosyond beside the Pi. Open the retainers on the Pi socket marked **DISPLAY** by the microSD end and the screen socket marked **MIPI DSI**.
 2. Insert the **15-contact, 1 mm pitch reverse ribbon**. Match its contact faces to the manual photos, seat it evenly and close each retainer. Keep the panel’s rear spring contacts clear of the Pi.
 3. Connect physical Pi pin **4** to the screen lead marked **+5V**, and physical pin **6** to screen **GND**. Boot the Pi.
-4. On the **Pi desktop**, tap an icon. Open `door-bench/observatory.mp4` from your home folder and play it full screen. Turn the panel upright and choose the matching portrait orientation in desktop display settings. Try a touch near each corner.
+4. On the **Pi desktop**, tap an icon. Open `door-bench/joyful.mp4` from your home folder and play it full screen. Turn the panel upright and choose the matching portrait orientation in desktop display settings. Try a touch near each corner.
 
 **Pass:** You get a stable picture, a moving scene and correctly located touches. If only the backlight comes on, power down and check both ribbon ends, contact orientation and the DISPLAY socket. The short kit cable works on the table. The modeled enclosure route is **176.9 mm** before insertion and service slack. [Hosyond manual and connector illustrations](https://device.report/manual/20061638)
 
@@ -183,7 +182,7 @@ Move a book from roughly 60 cm to 20 cm and back. **Pass:** the reported range c
 
 ## 9. Rehearse approach, feeling and room playback
 
-Follow the [exhibit setup](EXHIBIT_SETUP.md) to copy the runtime, install the two offline language models and run the real door with the supplied observatory film. Walk up, hear “All right, mate? Give the door two quick knocks.”, knock twice and answer the feeling question in one sentence. Confirm the terminal selects an outer-wheel label, the speaker gives permission to open, and moving the magnet starts the film at the beginning. Close, step away and repeat with a different sentence. Use the production room check once all 24 films are ready.
+Follow the [exhibit setup](EXHIBIT_SETUP.md) to copy the runtime, install the two offline language models and run the real door with the supplied joyful film. Walk up, hear “All right, mate? Give the door two quick knocks.”, knock twice and answer the feeling question in one sentence. Confirm the terminal selects an outer-wheel label, the speaker gives permission to open, and moving the magnet starts the film at the beginning. Close, step away and repeat with a different sentence. Use the production room check once all 24 films are ready.
 
 ## 10. Time and scan the room keepsake
 

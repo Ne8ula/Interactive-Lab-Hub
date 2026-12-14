@@ -2,13 +2,13 @@
 
 ## The 24 illustrated exhibit rooms
 
-Open the [emotion room collection](http://127.0.0.1:4317/rooms) on the authoring PC. Each label has a stable link, such as [peaceful](http://127.0.0.1:4317/rooms/peaceful). A finished room plays the 17-second entrance with its own artwork and depth, then opens in the interactive point-cloud, mesh and Gaussian splat viewer. Reduced-motion playback goes directly to the room. Drag or use the arrow keys to look around. The first viewing also records the room’s keepsake GIF.
+Open the [emotion room collection](http://127.0.0.1:4317/rooms) on the authoring PC. Each label has a stable link, such as [peaceful](http://127.0.0.1:4317/rooms/peaceful). A finished room plays the 17-second entrance with its own artwork and depth, then opens in the interactive point-cloud, mesh and Gaussian splat viewer. Reduced-motion playback goes directly to the room. Drag or use the arrow keys to look around. Select **Save room GIF** to download the finished keepsake.
 
-Run `node pc-controller/preview.mjs` from the repository root to view saved rooms. To build or resume the collection, start the server with `node pc-controller/preview.mjs --build-collection` instead. The build reads the [24 finished portraits](../output/anywhere-door), maps depth with Atlas, requests twelve overlapping RGBD views and reconstructs a draft splat and textured surfaces. It uses the scene briefs and reserves credits through the same SQLite ledger as live visits. An interrupted build reuses the visit ID and saved Atlas operations for each portrait.
+For read-only playback, run `node pc-controller/preview.mjs --school` from the repository root with Node.js 24 or newer. No keys or visit database are required. To build new entries outside the saved gallery, use `node pc-controller/preview.mjs --build-collection` with the credentials and budget described below. Saved labels are skipped. The build reads the [24 finished portraits](../output/anywhere-door), maps depth with Atlas, requests twelve overlapping RGBD views and reconstructs a draft splat and textured surfaces. It uses the scene briefs and reserves credits through the same SQLite ledger as live visits. An interrupted build reuses the visit ID and saved Atlas operations for each portrait.
 
-Named GLB meshes and SPZ splats are available in [the model folder](../output/anywhere-door-atlas). The PC viewer also needs the calibrated cameras, measured cloud and visit database in `.visits`. The [Pi staging guide](../docs/EXHIBIT_SETUP.md) covers portrait films and phone-reachable keepsakes.
+Named GLB meshes and SPZ splats are available in [the model folder](../output/anywhere-door-atlas). The same folder holds camera settings in `gallery.json` and compressed point clouds and depth maps for each entrance. The [Pi staging guide](../docs/EXHIBIT_SETUP.md) covers portrait films and phone-reachable keepsakes.
 
-After the viewer records each loop, its [named keepsake GIF](../output/anywhere-door-keepsakes) is ready for the exhibit’s phone-reachable host.
+After the viewer records each loop, its [named keepsake GIF](../output/atlas-school-pi/keepsakes) is ready for the exhibit’s phone-reachable host.
 
 The [H.264 source films](../output/anywhere-door-films) contain only the 720 × 1280 canvas. To record missing films with the server running, use `node pc-controller/record-emotion-films.mjs`. Append one or more emotion labels to select rooms. The recorder uses FFmpeg, FFprobe and Playwright Chromium. For an existing installation, `DOOR_PLAYWRIGHT_MODULE` can point to the installed `playwright-core` module and `DOOR_CHROME_PATH` to Chrome. The MP4 comment contains the measured reveal time for `prepare_room.py`.
 
@@ -26,7 +26,7 @@ At the configured rates a full new visit reserves 662 Atlas credits on confirmat
 
 ## What the visitor sees
 
-One live test of “A red armchair in a reading room” took 49.4 seconds from **Generate room** to the first depth cloud, 111.3 seconds to the reconstructed assets, 118.8 seconds to the fully revealed room, and 124.7 seconds to the downloadable GIF. These are cumulative times from one Chrome run on the controller PC. The provider queues, scene content and display hardware can change the result. A subsequent local pass corrected the chair’s contact with the rug using the saved depth views. The downloadable GLB includes the resulting 45,327-triangle chair mesh. [Open the tested room](http://127.0.0.1:4317/room?visit=bc28c51d-0e38-4b45-a130-0bf61cf3525d)
+One live test of “A red armchair in a reading room” took 49.4 seconds from **Generate room** to the first depth cloud, 111.3 seconds to the reconstructed assets, 118.8 seconds to the fully revealed room, and 124.7 seconds to the downloadable GIF. These are cumulative times from one Chrome run on the controller PC. The provider queues, scene content and display hardware can change the result. A subsequent local pass corrected the chair’s contact with the rug using the saved depth views. The test mesh contained 45,327 triangles.
 
 ### Compare Shado and OpenAI
 
@@ -38,9 +38,11 @@ OpenAI is the default for new destinations. To switch providers, set `DOOR_IMAGE
 
 ### Entrance playback
 
+The authoring server also runs the [four early entrance studies](http://127.0.0.1:4317/entrances) locally.
+
 The entrance follows the supplied 17-second motion reference. A distant opening is visible immediately. Fine longitudinal lines describe the floor and walls. Scene-colored points gather, thin back to lines, and brighten again. The WebGL renderer draws 147,456 depth-positioned samples and uses the outer-field brightness measured from the reference at half-second intervals. At readiness, the scene settles into its full color image over 1.25 seconds. Reduced-motion playback uses a stationary view and a short fade.
 
-The camera approaches the final composition from farther back. Nearby points expand away from the sightline faster than distant ones. Light flecks and floor markings continue outward across the 17-second cycle boundary during a long wait. The final frame lines up with the destination and its keepsake. [Watch the observatory entrance](../docs/entrance-films/observatory.mp4).
+The camera approaches the final composition from farther back. Nearby points expand away from the sightline faster than distant ones. Light flecks and floor markings continue outward across the 17-second cycle boundary during a long wait. The final frame lines up with the destination and its keepsake. [Watch the joyful entrance](../output/anywhere-door-films/joyful.mp4).
 
 ## Film references and generation
 
@@ -65,7 +67,7 @@ node --input-type=module -e "import {atlasSceneRequest} from './pc-controller/vi
 
 In live mode, confirmation assigns a visit ID, starts generation and signals unlock. On the PC, confirmation simulates opening. On hardware the reed switch will supply the opening event. The cached sample gives the visitor something to see while the new destination is being generated. The point field switches to the visit's actual color and depth when they arrive, then resolves. A failed live request is reported to the operator.
 
-The [earlier Atlas tidal hall](http://127.0.0.1:4317/?sample=atlas) predates the illustrated direction. Atlas produced its portrait and estimated depth in one operation, `58b7ea7270614bf7ab666b33c60e141c`, seed `41913`. [Earlier rendered entrance](../docs/entrance-films/tidal-hall.mp4) · [Earlier four entrance studies](http://127.0.0.1:4317/entrances)
+The [earlier Atlas tidal hall](http://127.0.0.1:4317/?sample=atlas) predates the illustrated direction. Atlas produced its portrait and estimated depth in one operation, `58b7ea7270614bf7ab666b33c60e141c`, seed `41913`.
 
 ## Generate for the installed display
 
@@ -84,7 +86,7 @@ These composition values are starting targets for the image model. The physical 
 2. Edit the local, Git-ignored `.env` in this folder. On a new checkout, copy `.env.example` to `.env` first. Set `OPENAI_API_KEY` and `WLT_API_KEY` for Sunburst with Atlas depth. Shado uses `SHADO_CLI`, `SHADO_PROFILE` and `SHADO_CANVAS`. The initial Shado quote ceiling is US$1 per image, independently configurable in `SHADO_MAX_USD`.
 3. Enter the current Atlas console rate per single input image for `images2PosedRGBD` in `ATLAS_RGBD_CREDITS`. Use a conservative integer upper bound if the displayed rate is fractional. Restart the preview, enter the agreed vision and confirm. The preview selects live generation when configured. A real run establishes authenticated access.
 4. Set `ATLAS_ROOM_BUDGET_CREDITS` to the authorized cumulative room allowance. The controller checks the full price before contacting either provider. An interrupted reference releases the unused room reservation and keeps the depth estimate if submission was attempted. [Atlas billing](https://docs.atlas.worldlabs.ai/billing)
-5. Keep the local SQLite ledger and visit files in `.visits`. Each successful visit has its own private reference, saved prompts, room assets and keepsake.
+5. The local SQLite ledger and new visit files live in `.visits`. Deleting that folder resets local accounting. Set `ATLAS_ROOM_BUDGET_CREDITS` to the remaining allowance before starting a fresh ledger. Each successful visit has its own private reference, saved prompts, room assets and keepsake.
 
 ## Keepsake and hardware handoff
 

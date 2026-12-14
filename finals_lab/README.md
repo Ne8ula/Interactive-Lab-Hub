@@ -4,7 +4,113 @@ A weathered miniature door inspired by Doraemon's Anywhere Door and the movie Su
 
 <img src="docs/demo-evidence/finished-door.jpg" width="340" alt="The finished door: a white six-panel printed door with painted rust and ivy, standing at the back of a tray of blue resin water, with the distance sensor mounted on top of the frame.">
 
-## Technical Details
+The door did not run at Demo Day on <b>Dec 7, 2026</b>. It ran the next day at the open house on <b>Dec 8, 2026</b>, where visitors from young children to older adults each completed a visit. This README records both.
+
+## Deliverables
+
+| | Requirement | Where it is |
+| --- | --- | --- |
+| 1 | Project plan: big idea, timeline, parts needed, fall-back plan | [1. Project plan](#1-project-plan) |
+| 2 | Functioning project that people can interact with | [2. Functioning project](#2-functioning-project) |
+| 3 | Documentation of the design process | [3. Documentation of design process](#3-documentation-of-design-process) |
+| 4 | Archive of all code and design patterns, enough to rebuild the project | [4. Archive of code and design files](#4-archive-of-code-and-design-files) |
+| 5 | Video demonstrating testing of the project | [5. Video demonstrating testing](#5-video-demonstrating-testing) |
+
+## 1. Project plan
+
+I committed the first plan on <b>Nov 16, 2026</b> in `56d7bf0`. This section and the notes on the [concept](docs/CONCEPT.md) and [phases and risks](docs/PLANNING.md) reflect what I built.
+
+### Big idea
+
+The Anywhere Door turns an ordinary doorway into a portal. A visitor does not use a screen, a keyboard or an app. They walk up to a small weathered door, knock on it, tell it how they feel, and open it by hand. Behind the door is a room chosen for what they said, and they can take a moving picture of that room home on their phone.
+
+The idea comes from two films: the door that opens onto anywhere in Doraemon, and the lone, overgrown doors in Suzume. The project asks what changes when the way into a generated world is a physical object that behaves like a door. The first concept set four questions:
+
+- How does knocking change what visitors expect of a conversational object?
+- How does a door that stays shut until the room is ready make that readiness felt?
+- Does waiting that is shown without numbers feel slower or faster?
+- Does a physical object with a personal keepsake change how real a generated room feels?
+
+[User testing](#user-testing) gives first answers on knocking, waiting and the keepsake.
+
+### Planned phases and outcome
+
+The phases are those of the Nov 16 plan. The dated record of the build is in the [Timeline](#timeline).
+
+| Phase | Planned | Outcome |
+| --- | --- | --- |
+| 0. Decisions | Measure the display, check the Pi, power and audio, choose how keepsakes are hosted | The 7-inch HDMI screen driven by a PC became a 7-inch DSI screen driven by the Pi. The Pi 5 became a Pi 4. |
+| 1. Sculpture | Printed door, frame and base. The door opens freely by hand and the screen fits. | Modelled in Blender and checked on <b>Nov 30</b>. Printed, assembled and painted by <b>Dec 6</b>. |
+| 2. Pi interaction | Knock sensor, reed switch, servo latch, firefly lights and a state machine | Knock, reed and state machine are in the final build. The servo latch worked on the bench on <b>Dec 6</b> and was then removed. The lights were cut. |
+| 3. Room display | A PC renders the room and tells the Pi when it is visible | Worked at the midpoint. Replaced after Demo Day by films stored on the Pi. |
+| 4. Speech | Speech capture on the Pi, end-of-sentence detection and spoken prompts, tested with at least two people | Vosk and 34 recorded voice lines on the Pi. Tested with visitors on <b>Dec 8</b>. |
+| 5. Keepsake | A QR code on the screen and a download to the visitor's phone | Works on my home network, recorded on <b>Dec 7</b>. Blocked by the venue network on <b>Dec 8</b>. |
+| 6. Stretch | A new room generated live for each visitor | Three rooms were generated live at the midpoint. The live path failed at the venue on Demo Day and is not in the final build. |
+
+### Parts needed
+
+| Part | Quantity |
+| --- | --- |
+| Raspberry Pi 4 Model B, microSD card, official 15 W USB-C supply | 1 each |
+| Hosyond 7-inch DSI display with its reverse 15-way ribbon and two-pin power lead | 1 |
+| SunFounder Fusion HAT+ for the speaker and microphone | 1 |
+| VL53L0X time-of-flight distance sensor | 1 |
+| Piezo disc with a 3.3 V comparator module | 1 |
+| Reed switch and magnet | 1 pair |
+| Breadboard and jumper leads | 1 set |
+| 3D-printed door leaf, frame, frame back, pump house, cap and water tray | 1 set |
+| Resin, paint and model foliage | 1 set |
+| Wired earbuds, used at the open house | 1 pair |
+| A separate computer with image-generation, World Labs Atlas and ElevenLabs access, used only to make the rooms and voice lines ahead of time | 1 |
+
+The role and wiring of each part is in the [Hardware](#hardware) table. Selection notes are in the [bill of materials](docs/BOM.md). The servo, its PCA9685 driver and supply, and the latch microswitch were bought and tested on the bench, then left out of the final build.
+
+### Fall-back plan
+
+The first plan named pre-built rooms as the baseline and live generation as a stretch goal. During the build that order reversed. By Demo Day the door generated each room live, and the 24 pre-built films existed only as a test set for the emotion classifier. When the live path could not run at the venue, the films became the fall-back and then the final build. The full account is under [Demo Day failure](#demo-day-failure).
+
+| If this fails | Fall-back | Was it used? |
+| --- | --- | --- |
+| Live room generation, or the network it needs | Play one of 24 rooms rendered ahead of time and stored on the Pi | Yes. This is the final build. |
+| Servo latch | Leave the door free to open and let the voice say when to open it | Yes. The servo was removed. See [Servo removal](#servo-removal). |
+| Speech recognition hears nothing | Ask once more, then reset for the next visitor | Built in |
+| A visitor walks away or opens the door early | Every state has a timeout, and the door resets once it is closed | Built in |
+| The controller gets stuck | The operator types `r` to reset it | Built in |
+| Venue Wi-Fi stops the phone reaching the Pi | Put the Pi and the phone on a shared network that lets devices reach each other, as in the [school guide](docs/SCHOOL.md) | Not solved at the open house. Visitors could not save their keepsakes. |
+
+A fall-back only counts if it has been rehearsed where it will be used. Every rehearsal before Demo Day was on my home network.
+
+### Changes from the first plan
+
+| First plan, Nov 16 | Final build |
+| --- | --- |
+| Raspberry Pi 5 for the sensors, and a PC rendering to a 7-inch HDMI screen | A Raspberry Pi 4 runs everything, including a 7-inch DSI screen. No PC is in the installed piece. |
+| A pink door in a meadow with firefly lights | A white door with painted rust and ivy, standing in resin water. No lights. |
+| The visitor names a destination and gets one of three cached worlds | The visitor says how they feel and gets one of 24 rooms from an emotion wheel |
+| A servo latch holds the door shut until the room is ready | No latch. The voice says when to open the door. |
+| A save button and a keepsake page on a public HTTPS host | The QR code appears on its own, and the Pi serves the keepsake over local Wi-Fi |
+| A synthesized voice running on the Pi | 34 lines recorded ahead of time with an ElevenLabs voice |
+
+## 2. Functioning project
+
+The finished project is a device that people interact with. A tabletop door senses a visitor, speaks, listens to one sentence, and shows a room when the visitor opens the door by hand. It runs on its own from the Raspberry Pi behind it, with no internet connection.
+
+It has run in two settings. At home on <b>Dec 7</b> it completed six visits with me as the visitor, recorded in the [run logs](#run-logs). At the open house on <b>Dec 8</b> visitors of all ages completed visits, recorded in three [videos](#recorded-visits) and my [observations](#user-testing). It did not run at Demo Day itself. That is covered under [Demo Day failure](#demo-day-failure).
+
+### Evidence
+
+| Claim | Evidence | When |
+| --- | --- | --- |
+| Visitors at the open house completed visits on the final build | [Three recorded visits](#recorded-visits) and [observations](#user-testing) | <b>Dec 8, 2026</b> |
+| A room film plays on the screen installed in the door | [Photos of the reveal and the finished room](#room-film-on-the-installed-screen), and the three recorded visits | Photos taken before the open house, recordings on <b>Dec 8</b> |
+| A phone shows the keepsake served by the Pi at `vaultpi.local` | [Phone screenshot](#room-film-on-the-installed-screen) | Before the open house |
+| The assembled door ran six complete visits, from approach to closing the door | [Three Pi terminal sessions](#run-logs) | <b>Dec 7, ended 13:48:11, 16:23:12 and after 17:06:21 EST</b> |
+| A phone scanned the on-screen QR and downloaded the room keepsake from the Pi | HTTP `200` for `/joyful.gif` in [session 3](#session-3) | <b>Dec 7, 17:06:21 EST</b>, 44 minutes before Demo Day |
+| Distance sensor, knock sensor, microphone, speaker, room selection, screen playback and reed switch all took part in those visits | [Log line to hardware table](#reading-a-log), checked against [`exhibit.py`](raspberry-pi/exhibit.py) | <b>Dec 7, 13:48 to 17:06 EST</b> |
+| The servo latch moved under Pi control on the bench | [Two phone clips](#servo-clips) and the [Pi terminal log](docs/bench-evidence/servo-release-terminal.png), which agree to the minute | <b>Dec 6, 20:31 to 20:32 EST</b> |
+| Each sensor worked on its own before assembly | [Bench process](#bench-process), four terminal screenshots | <b>Dec 6, 2026</b> |
+| The electronics were installed in the printed door with the screen lit | [Four photos](#assembled-door) | <b>Dec 6, after 20:31 EST</b> |
+| The software, CAD and room generation worked in simulation at the midpoint | [Midpoint review records](#simulation-stage) | <b>Nov 30, 2026</b> |
 
 ### Overview
 
@@ -89,7 +195,7 @@ mpv keeps one black fullscreen window open between visitors. When a room is sele
 
 <img src="docs/preview/playback-joyful.gif" width="200" alt="Animated preview of the joyful room film: a glowing doorway approaches out of darkness, a cloud of points gathers into a courtyard hung with red, yellow and blue washing, the finished painting holds, then it dissolves to a QR card titled The laundry courtyard.">
 
-This is the film for the joyful room, “The laundry courtyard”, exactly as the door's screen plays it: the passage, the point-cloud reveal, the finished room, then the QR card. It shows the screen content only, with no web page around it. The preview is reduced in size and frame rate. [Full film, 52 s](output/atlas-pi-test/rooms/joyful.mp4) · [All 24 films](output/atlas-pi-test/rooms)
+This is the film for the joyful room, “The laundry courtyard”, exactly as the door's screen plays it: the passage, the point-cloud reveal, the finished room, then the QR card. It shows the screen content only, with no web page around it. The preview is reduced in size and frame rate. [Full film, 52 s](output/atlas-school-pi/rooms/joyful.mp4) · [All 24 films](output/atlas-school-pi/rooms)
 
 ### Keepsake
 
@@ -97,7 +203,7 @@ This is the film for the joyful room, “The laundry courtyard”, exactly as th
 | --- | --- |
 | <img src="raspberry-pi/qr-cards/joyful.png" width="200" alt="The QR card for the joyful room: a strip of the laundry courtyard painting above the title The laundry courtyard, a QR code, and the line Scan to keep your room."> | <img src="docs/preview/keepsake-joyful.gif" width="200" alt="Animated keepsake: the laundry courtyard seen through the white door frame with ivy at its corners, forming from points and then drifting slowly from side to side."> |
 
-The keepsake is a 9.6-second loop at 360 × 640. It shows the room through the door's white frame, forming from points and then moving slowly from side to side. The preview above is reduced in size. [Full keepsake](output/anywhere-door-keepsakes/joyful.gif) · [All 24 keepsakes](output/anywhere-door-keepsakes)
+The keepsake is a 9.6-second loop at 360 × 640. It shows the room through the door's white frame, forming from points and then moving slowly from side to side. The preview above is reduced in size. [Full keepsake](output/atlas-school-pi/keepsakes/joyful.gif) · [All 24 keepsakes](output/atlas-school-pi/keepsakes)
 
 Each room has an illustrated QR card that leads to an animated GIF of that room. The Pi serves the GIFs from a small HTTP server on port 8091, and the phone has to be on the same network as the Pi. The QR codes use error correction level H, the most damage-tolerant setting.
 
@@ -105,7 +211,7 @@ Each room has an illustrated QR card that leads to an animated GIF of that room.
 
 The rooms are made on a separate computer with the Node tools in [`pc-controller`](pc-controller/README.md). A portrait painting is generated for each emotion. World Labs Atlas estimates its depth and returns twelve overlapping colour and depth views. From those the tools build a point cloud, a Gaussian splat and a textured mesh, which a three.js viewer plays as the entrance and reveal. Playwright and FFmpeg record that viewer as the 720 × 1280 source film, and the viewer saves the keepsake GIF.
 
-The same pipeline can run live from a typed or spoken sentence. In one timed test a new room took 118.8 seconds from request to full reveal. [3D models](output/anywhere-door-atlas) · [Source films](output/anywhere-door-films) · [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
+To explore the saved rooms offline, run `node pc-controller/preview.mjs --school` and open the [gallery](http://127.0.0.1:4317/rooms). The authoring tools also support live generation from a typed or spoken sentence. In one timed test a new room took 118.8 seconds from request to full reveal. [3D models](output/anywhere-door-atlas) · [Source films](output/anywhere-door-films) · [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
 
 ### Enclosure
 
@@ -118,46 +224,50 @@ The door, frame, pump house and water tray were modelled in Blender and 3D print
 3. When the film is ready, the door says “Okay, you can open the door now.” Opening it starts the passage, point-cloud reveal and finished room. The voice says “Gimme a moment,” “This way, then,” and “Nearly there, mate” during the passage, then introduces the room.
 4. After 15 seconds the room dissolves into its keepsake QR. The speaker says “Fancy keeping this room? Scan the QR code with your phone.” Ten seconds later it asks the visitor to close the door. The code stays up until the reed senses closure.
 
-## Demo Day status
+## 3. Documentation of design process
+
+The door was built from the outside in. The logic was proven in simulation, then each part was proven on its own on the bench, and only then were they joined. Every stage left a record that can be checked.
+
+| Stage | When | What it settled | Record |
+| --- | --- | --- | --- |
+| Concept and plan | <b>Nov 16</b> | The visit sequence, the phases and the risks | [1. Project plan](#1-project-plan) |
+| Simulation | <b>Nov 30</b> | The state machine, the CAD clearances and the room pipeline, before any hardware was wired | [Simulation stage](#simulation-stage) |
+| Bench | <b>Dec 5 to 6</b> | Each sensor, the screen and the servo, one at a time | [Hardware stage](#hardware-stage), [Bench process](#bench-process) |
+| Assembly | <b>Dec 6</b> | The electronics fitted into the printed door, then paint, ivy and resin | [Photos and video](#photos-and-video) |
+| Integration | <b>Dec 7</b> | Six complete visits at home, with a keepsake collected on a phone | [Run logs](#run-logs) |
+| Demo Day | <b>Dec 7</b> | The door did not run on the venue's network | [Demo Day failure](#demo-day-failure) |
+| Fall-back build and open house | <b>Dec 8</b> | Pre-built rooms, a knock marker, earbuds and a sign, then visits by the public | [After Demo Day](#after-demo-day), [User testing](#user-testing) |
+
+### Demo Day status
+
+*This statement was written on the night of <b>Dec 7, 2026</b> and is kept as written. The open house that followed is under [After Demo Day](#after-demo-day).*
 
 I am writing this section on the night of Demo Day. The door did not work in front of the people it was built for. I could not show a single working part of a project that had completed a full visit, phone pickup included, 44 minutes before the doors opened. That is hard to write.
 
 There was no working demo to grade, so this README is the record I am asking to be judged on. It lists what worked, when it worked, and where each claim can be checked in a terminal log, a photo, a video or a commit. Where the evidence has a gap, I say so.
 
-Every date and time that matters is <mark><b>bold and highlighted</b></mark>. Demo Day opened on <mark><b>Dec 7, 2026 at 17:50 EST</b></mark>. Every working run took place before that, in my apartment, on my home network.
-
-### Evidence
-
-| Claim | Evidence | When |
-| --- | --- | --- |
-| The assembled door ran six complete visits, from approach to closing the door | [Three Pi terminal sessions](#run-logs) | <mark><b>Dec 7, ended 13:48:11, 16:23:12 and after 17:06:21 EST</b></mark> |
-| A phone scanned the on-screen QR and downloaded the room keepsake from the Pi | HTTP `200` for `/joyful.gif` in [session 3](#session-3) | <mark><b>Dec 7, 17:06:21 EST</b></mark>, 44 minutes before Demo Day |
-| Distance sensor, knock sensor, microphone, speaker, room selection, screen playback and reed switch all took part in those visits | [Log line to hardware table](#reading-a-log), checked against [`exhibit.py`](raspberry-pi/exhibit.py) | <mark><b>Dec 7, 13:48 to 17:06 EST</b></mark> |
-| The servo latch moved under Pi control on the bench | [Two phone clips](#servo-clips) and the [Pi terminal log](docs/bench-evidence/servo-release-terminal.png), which agree to the minute | <mark><b>Dec 6, 20:31 to 20:32 EST</b></mark> |
-| Each sensor worked on its own before assembly | [Bench process](#bench-process), four terminal screenshots | <mark><b>Dec 6, 2026</b></mark> |
-| The electronics were installed in the printed door with the screen lit | [Four photos](#assembled-door) | <mark><b>Dec 6, after 20:31 EST</b></mark> |
-| The software, CAD and room generation worked in simulation at the midpoint | [Midpoint review records](#simulation-stage) | <mark><b>Nov 30, 2026</b></mark> |
+Every date and time that matters is <b>bold</b>. Demo Day opened on <b>Dec 7, 2026 at 17:50 EST</b>. Every working run took place before that, in my apartment, on my home network.
 
 ### Timeline
 
 | When | What happened | Record |
 | --- | --- | --- |
-| <mark><b>Nov 30, 18:36 EST</b></mark> | Midpoint review committed: simulated visit, CAD checks, three rooms generated live through the APIs | commit `cfd25cb`, [docs/midpoint](docs/midpoint) |
-| <mark><b>Dec 5, about 23:00 EST</b></mark> | Individual parts working on the breadboard: reed switch, microswitch, servo, DSI display and piezo, each tested on its own | No saved record. The recorded tests follow on Dec 6. |
-| <mark><b>Dec 6, 14:31 EST</b></mark> | Raspberry Pi 4 updates committed | commit `66b87c5` |
-| <mark><b>Dec 6, 19:47:43 EST</b></mark> | Double knock recognized on the bench | [terminal screenshot](docs/bench-evidence/piezo-double-knock-test.png) |
-| <mark><b>Dec 6, 20:31:54 to 20:32:10 EST</b></mark> | Servo release accepted and reset on the bench | [terminal screenshot](docs/bench-evidence/servo-release-terminal.png) |
-| <mark><b>Dec 6, 20:31 EST</b></mark> | Servo clip recorded on my phone | [Photos timestamp](docs/demo-evidence/photos-timestamp-servo-clip.jpg) |
-| <mark><b>Dec 6, after 20:31 EST</b></mark> | Electronics installed in the printed door, screen lit, door painted and set on the water tray | [four photos](#assembled-door) |
-| <mark><b>Dec 7, 13:48:11 EST</b></mark> | Session 1 ends: one complete visit on the assembled door with a rehearsal film | [log](docs/demo-evidence/run-2026-12-07-1348.txt) |
-| <mark><b>Dec 7, 16:23:12 EST</b></mark> | Session 2 ends: two complete visits with all 24 room films loaded | [log](docs/demo-evidence/run-2026-12-07-1623.txt) |
-| <mark><b>Dec 7, 17:06:21 EST</b></mark> | Session 3: three complete visits, and a phone downloads the keepsake | [log](docs/demo-evidence/run-2026-12-07-1706.txt) |
-| <mark><b>Dec 7, 17:12:42 EST</b></mark> | Last commit before Demo Day | commit `3b816c9` |
-| <mark><b>Dec 7, 17:50 EST</b></mark> | Demo Day opens at Cornell Tech. The door does not run. | [Demo Day failure](#demo-day-failure) |
-| <mark><b>Dec 7, after Demo Day</b></mark> | Wi-Fi problem fixed. The door runs again on the pre-built fallback. | [Demo Day failure](#demo-day-failure) |
-| <mark><b>Dec 8, 2026</b></mark> | Demo Day open house at Cornell Tech. User studies take place here. | [User testing](#user-testing) |
+| <b>Nov 30, 18:36 EST</b> | Midpoint review committed: simulated visit, CAD checks, three rooms generated live through the APIs | commit `cfd25cb`, [docs/midpoint](docs/midpoint) |
+| <b>Dec 5, about 23:00 EST</b> | Individual parts working on the breadboard: reed switch, microswitch, servo, DSI display and piezo, each tested on its own | No saved record. The recorded tests follow on Dec 6. |
+| <b>Dec 6, 14:31 EST</b> | Raspberry Pi 4 updates committed | commit `66b87c5` |
+| <b>Dec 6, 19:47:43 EST</b> | Double knock recognized on the bench | [terminal screenshot](docs/bench-evidence/piezo-double-knock-test.png) |
+| <b>Dec 6, 20:31:54 to 20:32:10 EST</b> | Servo release accepted and reset on the bench | [terminal screenshot](docs/bench-evidence/servo-release-terminal.png) |
+| <b>Dec 6, 20:31 EST</b> | Servo clip recorded on my phone | [Photos timestamp](docs/demo-evidence/photos-timestamp-servo-clip.jpg) |
+| <b>Dec 6, after 20:31 EST</b> | Electronics installed in the printed door, screen lit, door painted and set on the water tray | [four photos](#assembled-door) |
+| <b>Dec 7, 13:48:11 EST</b> | Session 1 ends: one complete visit on the assembled door with a rehearsal film | [log](docs/demo-evidence/run-2026-12-07-1348.txt) |
+| <b>Dec 7, 16:23:12 EST</b> | Session 2 ends: two complete visits with all 24 room films loaded | [log](docs/demo-evidence/run-2026-12-07-1623.txt) |
+| <b>Dec 7, 17:06:21 EST</b> | Session 3: three complete visits, and a phone downloads the keepsake | [log](docs/demo-evidence/run-2026-12-07-1706.txt) |
+| <b>Dec 7, 17:12:42 EST</b> | Last commit before Demo Day | commit `3b816c9` |
+| <b>Dec 7, 17:50 EST</b> | Demo Day opens at Cornell Tech. The door does not run. | [Demo Day failure](#demo-day-failure) |
+| <b>Dec 7, after Demo Day</b> | Wi-Fi problem fixed. The door runs again on the pre-built fallback. | [Demo Day failure](#demo-day-failure) |
+| <b>Dec 8, 2026</b> | Demo Day open house at Cornell Tech. The door runs the pre-built rooms and visitors of all ages complete visits. | [User testing](#user-testing), [three recorded visits](#recorded-visits) |
 
-## Demo Day failure
+### Demo Day failure
 
 Everything recorded in this README ran in my apartment. The addresses in the logs, `192.168.1.174` for the Pi and `192.168.1.197` for my phone, are on my home network. At Cornell Tech the door met a different network, and the failures built on each other.
 
@@ -170,7 +280,7 @@ Everything recorded in this README ran in my apartment. The addresses in the log
 
 With no connection, the API calls for live room generation could not go out, and a phone could not reach the Pi to collect a keepsake.
 
-**The Fusion HAT+ driver reset.** Because of the Wi-Fi trouble I powered the Pi off and on many times. During those power cycles the Fusion HAT+ driver reset itself. Neither I nor GPT, the AI assistant I was using to debug at the time, recognized that the driver had reset. The Fusion HAT+ behaved incorrectly from then on, and this is what left the DSI screen black although it was connected and powered.
+**The Fusion HAT+ driver reset.** Because of the Wi-Fi trouble I powered the Pi off and on many times. During those power cycles the Fusion HAT+ driver reset itself. I missed the reset while troubleshooting the network. The Fusion HAT+ behaved incorrectly from then on, and this is what left the DSI screen black although it was connected and powered.
 
 **I lost control of the Pi.** With the driver reset and the Wi-Fi failing together, there were points during Demo Day when I could not control the Pi at all without resetting it again.
 
@@ -178,15 +288,27 @@ With no connection, the API calls for live room generation could not go out, and
 
 **The switch to pre-built rooms came after the failure.** When the live path could not run at the venue, the 24 test films became the fallback plan, and then the final demo. The demo-day live build was discarded.
 
-**The final build is pre-built, and it is working again.** After Demo Day I fixed the Wi-Fi problem and moved the door to the fallback plan. The screen and the full visit now run again. The door no longer generates rooms during a visit. All 24 rooms are rendered ahead of time and stored on the Pi as films, and speech recognition and emotion matching run from models saved on the Pi. The door runs from the school kit, [`output/atlas-school-pi`](output/atlas-school-pi), which I copy from my Mac to the Pi. A visit needs no internet connection. The only step that uses Wi-Fi is the phone downloading its keepsake from the Pi, and [the school guide](docs/SCHOOL.md) covers what to do when a network isolates devices from each other.
+**The final build is pre-built, and it is working again.** After Demo Day I fixed the Wi-Fi problem and moved the door to the fallback plan. The screen and the full visit now run again. The door no longer generates rooms during a visit. All 24 rooms are rendered ahead of time and stored on the Pi as films, and speech recognition and emotion matching run from models saved on the Pi. I copied the [school kit](output/atlas-school-pi) and controller from my Mac to the Pi. A visit needs no internet connection. The only step that uses Wi-Fi is the phone downloading its keepsake from the Pi, and [the school guide](docs/SCHOOL.md) covers what to do when a network isolates devices from each other.
 
 Every rehearsal recorded here was on my home network. None was on the network the door would be judged on. That is my mistake, and it cost me the demo.
 
-## Run logs
+### After Demo Day
 
-These are terminal sessions on the Pi (`vaultpi`) on <mark><b>Dec 7, 2026</b></mark>, pasted without editing. The full text of each is saved in [docs/demo-evidence](docs/demo-evidence). Across the three sessions the door completed six visits, each one running from a person approaching to the door being closed again. The six double knocks were 0.22 to 0.33 seconds apart, and the six answers selected five different rooms: joyful (twice), anxious, despair, bored and awful.
+Three things changed between Demo Day and the open house on <b>Dec 8</b>.
 
-### Reading a log
+- **The build.** The door runs the pre-built rooms from the Pi, as described above.
+- **A knock marker.** A round printed sticker on the door leaf reads “Knock here, twice, hard”. It shows where to knock and how firmly. [Marker page](docs/knock-marker.html) · [Print file](docs/knock-marker.pdf)
+- **Earbuds and a sign.** The door's voice was played through wired earbuds. A handwritten sign asked visitors to put the earbuds on and wave close to the sensor on top of the door to start.
+
+<img src="docs/user-testing/open-house-table.jpg" width="340" alt="The door on a workshop table at Cornell Tech. A round blue sticker on the door leaf reads Knock here, twice, hard. A printed card beside it is headed Anywhere Door, Interactive Device Design Class. White earbuds lie on the edge of the water tray.">
+
+The door on its table at the open house, with the knock marker on the leaf, the project card beside it and the earbuds in front.
+
+### Run logs
+
+These are terminal sessions on the Pi (`vaultpi`) on <b>Dec 7, 2026</b>, pasted without editing. The full text of each is saved in [docs/demo-evidence](docs/demo-evidence). Across the three sessions the door completed six visits, each one running from a person approaching to the door being closed again. The six double knocks were 0.22 to 0.33 seconds apart, and the six answers selected five different rooms: joyful (twice), anxious, despair, bored and awful.
+
+#### Reading a log
 
 The controller prints one line for each thing the hardware does. This table gives the condition in [`exhibit.py`](raspberry-pi/exhibit.py) that has to be true for each line to appear. Sessions 1 and 2 ran an earlier revision of the controller with the first set of voice lines. The states and transitions are the same.
 
@@ -202,9 +324,9 @@ The controller prints one line for each thing the hardware does. This table give
 | `OPEN -> IDLE` | The reed switch reported the door closed. The door reset for the next visitor. | Reed switch |
 | `192.168.1.197 … "GET /joyful.gif HTTP/1.1" 200` | A second device on the network requested the keepsake and received it. | Phone, Wi-Fi, keepsake server on the Pi |
 
-### Session 1
+#### Session 1
 
-One visit with a rehearsal film. Ended <mark><b>Dec 7, 13:48:11 EST</b></mark>, four hours before Demo Day. The controller ran directly, with one film standing in for all 24 rooms. [Full log](docs/demo-evidence/run-2026-12-07-1348.txt)
+One visit with a rehearsal film. Ended <b>Dec 7, 13:48:11 EST</b>, four hours before Demo Day. The controller ran directly, with one film standing in for all 24 rooms. [Full log](docs/demo-evidence/run-2026-12-07-1348.txt)
 
 <pre>
 ne8ula@vaultpi:~/door-bench $ cd ~/door-bench
@@ -228,14 +350,14 @@ OPEN -&gt; IDLE  [session 1]
 q
 ne8ula@vaultpi:~/door-bench $ sudo poweroff
 
-Broadcast message from root@vaultpi on pts/1 (<mark><b>Mon 2026-12-07 13:48:11 EST</b></mark>):
+Broadcast message from root@vaultpi on pts/1 (<b>Mon 2026-12-07 13:48:11 EST</b>):
 
 The system will power off now!
 </pre>
 
-### Session 2
+#### Session 2
 
-Two visits with all 24 room films. Ended <mark><b>Dec 7, 16:23:12 EST</b></mark>, 1 hour 27 minutes before Demo Day. The launcher checked the film set first and printed `24 room films ready`. Two visitors in a row were handled without a restart. [Full log](docs/demo-evidence/run-2026-12-07-1623.txt)
+Two visits with all 24 room films. Ended <b>Dec 7, 16:23:12 EST</b>, 1 hour 27 minutes before Demo Day. The launcher checked the film set first and printed `24 room films ready`. Two visitors in a row were handled without a restart. [Full log](docs/demo-evidence/run-2026-12-07-1623.txt)
 
 <pre>
 ne8ula@vaultpi:~/door-bench $ python3 ~/door-bench/atlas-pi-test/run.py --speaker pulse --mic hat
@@ -276,16 +398,16 @@ OPEN -&gt; IDLE  [session 2]
 q
 ne8ula@vaultpi:~/door-bench $ sudo poweroff
 
-Broadcast message from root@vaultpi on pts/1 (<mark><b>Mon 2026-12-07 16:23:12 EST</b></mark>):
+Broadcast message from root@vaultpi on pts/1 (<b>Mon 2026-12-07 16:23:12 EST</b>):
 
 The system will power off now!
 </pre>
 
 In the first visit the film played through to the QR prompt and the closing prompt. In the second the door was closed straight after the QR prompt.
 
-### Session 3
+#### Session 3
 
-Final voice lines and phone pickup. The keepsake download is stamped <mark><b>Dec 7, 17:06:21 EST</b></mark>, 44 minutes before Demo Day. The session opens with a speaker test, then one visit, a restart, and two more visits. [Full log](docs/demo-evidence/run-2026-12-07-1706.txt)
+Final voice lines and phone pickup. The keepsake download is stamped <b>Dec 7, 17:06:21 EST</b>, 44 minutes before Demo Day. The session opens with a speaker test, then one visit, a restart, and two more visits. [Full log](docs/demo-evidence/run-2026-12-07-1706.txt)
 
 <pre>
 ne8ula@vaultpi:~ $ fusion_hat speaker enable &amp;&amp; aplay -D pulse ~/door-bench/voice/invite-fb17ec12208a.wav
@@ -359,7 +481,7 @@ Nearly there, mate.
 You're full of the joys today. Look at that washing dancing in the sunshine.
 Fancy keeping this room? Scan the QR code with your phone.
 All done? Pull the door closed when you're ready. Cheers.
-<mark><b>192.168.1.197 - - [07/Dec/2026 17:06:21] "GET /joyful.gif HTTP/1.1" 200 -</b></mark>
+<b>192.168.1.197 - - [07/Dec/2026 17:06:21] "GET /joyful.gif HTTP/1.1" 200 -</b>
 192.168.1.197 - - [07/Dec/2026 17:06:23] code 404, message File not found
 192.168.1.197 - - [07/Dec/2026 17:06:23] "GET /favicon.ico HTTP/1.1" 404 -
 OPEN -&gt; IDLE  [session 2]
@@ -367,27 +489,27 @@ OPEN -&gt; IDLE  [session 2]
 
 The last two visits are the whole experience in order: invitation, double knock, question, a pause to think, room selection, permission to open, three spoken lines during the passage, a room introduction written for that emotion, the QR prompt and the closing prompt. In the final visit the room selected was joyful, and the file my phone then downloaded from the Pi was `joyful.gif`. The follow-up request for `favicon.ico` shows the file was opened in a phone browser.
 
-### Limits
+#### Limits
 
 - The controller does not print a clock time on each line. The times come from the Pi's shutdown broadcast at the end of sessions 1 and 2 and from the keepsake server's access log in session 3. The first visit of session 3 (`bored`) has no time of its own. It sits directly above the 17:06 run in the same terminal.
 - In that `bored` visit the room introduction was logged before the door opened, which is out of order. I restarted the launcher and the next two visits ran in the intended order.
-- The photos of the installed screen show it lit, not a room film. The room reveal itself is recorded in the midpoint review: the [display replay](docs/midpoint/display-replay.mp4) and the [recorded visit](docs/midpoint/one-visit.mp4). For the sessions above, the evidence that films played on the door is the log: the player reported each film loaded, the spoken cues that depend on playback position fired in order, and the phone collected the room that had just been shown.
+- A log does not show the screen. For these three sessions, the evidence that films played on the door is the log itself: the player reported each film loaded, the spoken cues that depend on playback position fired in order, and the phone collected the room that had just been shown. Films playing on the installed screen are shown in the [photos of the reveal and the finished room](#room-film-on-the-installed-screen) and in the [three visits recorded at the open house](#recorded-visits). The midpoint [display replay](docs/midpoint/display-replay.mp4) shows a room film on its own.
 
-## Photos and video
+### Photos and video
 
-I took photos and video evidence of the creation process. The date comes from the [Photos screenshot](docs/demo-evidence/photos-timestamp-servo-clip.jpg) below, which shows the servo clip dated <mark><b>Dec 6, 8:31 PM</b></mark>, and from the order of the camera roll in that screenshot.
+I took photos and video evidence of the creation process. The date comes from the [Photos screenshot](docs/demo-evidence/photos-timestamp-servo-clip.jpg) below, which shows the servo clip dated <b>Dec 6, 8:31 PM</b>, and from the order of the camera roll in that screenshot.
 
-### Bench wiring
+#### Bench wiring
 
-Taken before the servo clips of <mark><b>Dec 6, 2026</b></mark>. They sit directly before them in the camera roll. The Raspberry Pi 4, the 7-inch DSI display with its ribbon and power lead, the breadboard, the sensor leads and the servo driver are wired together on my desk with no enclosure.
+Taken before the servo clips of <b>Dec 6, 2026</b>. They sit directly before them in the camera roll. The Raspberry Pi 4, the 7-inch DSI display with its ribbon and power lead, the breadboard, the sensor leads and the servo driver are wired together on my desk with no enclosure.
 
 | | |
 | --- | --- |
 | <img src="docs/demo-evidence/bench-wiring-1.jpg" width="400" alt="Top view of a Raspberry Pi 4 wired by jumper leads to a breadboard, with the back of the 7-inch DSI display connected by a flat ribbon and a red and black power lead."> | <img src="docs/demo-evidence/bench-wiring-2.jpg" width="400" alt="The same bench from further back, with the servo driver board at the right edge and the sensor leads beside it."> |
 
-### Servo clips
+#### Servo clips
 
-Recorded on <mark><b>Dec 6 at 8:31 PM EST</b></mark>. In the second clip the servo horn swings to a new position at about 0:16 and returns at about 0:21. The first clip shows the same powered setup with the horn at rest.
+Recorded on <b>Dec 6 at 8:31 PM EST</b>. In the second clip the servo horn swings to a new position at about 0:16 and returns at about 0:21. The first clip shows the same powered setup with the horn at rest.
 
 | Excerpt of clip 2, 0:14 to 0:23, cropped to the servo | Photos timestamp |
 | --- | --- |
@@ -395,15 +517,15 @@ Recorded on <mark><b>Dec 6 at 8:31 PM EST</b></mark>. In the second clip the ser
 
 Full clips with sound: [clip 1, 17 s](docs/demo-evidence/servo-bench-clip-1.mp4) · [clip 2, 24 s](docs/demo-evidence/servo-bench-clip-2.mp4)
 
-I took the screenshot on <mark><b>Dec 7 at 10:15 PM</b></mark>, so “Yesterday 8:31 PM” is <mark><b>Dec 6, 8:31 PM</b></mark>. The Pi's own log agrees with the phone: the terminal recorded `WORLD_READY accepted` at <mark><b>20:32:06</b></mark> that evening, shown below. These are two separate clocks on two devices.
+I took the screenshot on <b>Dec 7 at 10:15 PM</b>, so “Yesterday 8:31 PM” is <b>Dec 6, 8:31 PM</b>. The Pi's own log agrees with the phone: the terminal recorded `WORLD_READY accepted` at <b>20:32:06</b> that evening, shown below. These are two separate clocks on two devices.
 
 ![Pi terminal over SSH on Dec 6: two knocks, a double knock at 20:31:54, destination chosen at 20:31:59, WORLD_READY accepted at 20:32:06, and a reset to IDLE at 20:32:10.](docs/bench-evidence/servo-release-terminal.png)
 
-The Pi terminal during the servo test. The double knock is logged at <mark><b>20:31:54</b></mark>, the release command is accepted at <mark><b>20:32:06</b></mark>, and the controller is back in `IDLE` at <mark><b>20:32:10</b></mark>. The steps for this test are under [Servo release](#servo-release).
+The Pi terminal during the servo test. The double knock is logged at <b>20:31:54</b>, the release command is accepted at <b>20:32:06</b>, and the controller is back in `IDLE` at <b>20:32:10</b>. The steps for this test are under [Servo release](#servo-release).
 
-### Assembled door
+#### Assembled door
 
-Taken on <mark><b>Dec 6, after the 8:31 PM servo clip</b></mark>. They follow it in the camera roll strip in the screenshot above.
+Taken on <b>Dec 6, after the 8:31 PM servo clip</b>. They follow it in the camera roll strip in the screenshot above.
 
 | | |
 | --- | --- |
@@ -412,15 +534,32 @@ Taken on <mark><b>Dec 6, after the 8:31 PM servo clip</b></mark>. They follow it
 | <img src="docs/demo-evidence/rear-electronics.jpg" width="300" alt="Rear of the door frame with the display board seated in it, and an open printed box holding a breadboard and driver board with a red power light."> | <img src="docs/demo-evidence/finished-door.jpg" width="300" alt="The finished door, painted with rust stains and dressed with ivy, standing on a tray of blue resin water with the distance sensor on top of the frame."> |
 | The back of the frame: display board seated in the print, wiring loom, and the pump-house box holding the breadboard and driver board, powered. | The finished piece: painted door, ivy, resin water tray, and the VL53L0X distance sensor on top of the frame. |
 
-These photos are here to show that the installed screen works. It is lit and driven by the Pi, where on Demo Day it stayed black. The room film is shown in the [midpoint review](#simulation-stage).
+These photos are here to show that the installed screen works. It is lit and driven by the Pi, where on Demo Day it stayed black.
 
-## Functional checkpoint
+<img src="docs/demo-evidence/unpainted-door-screen-lit.jpg" width="300" alt="The unpainted white door frame from the side with the door open and the screen lit inside it. Behind it, jumper leads run from a breadboard in the open pump-house box.">
+
+The same stage from the hinge side, before paint: the lit screen in the bare print, with the breadboard and jumper leads in the open pump house behind.
+
+#### Room film on the installed screen
+
+These photos come later in my camera roll than the ones above and earlier than the open house recordings, and the knock marker is not yet on the door. My copies carry no capture time, so I give no date for them.
+
+| | | |
+| --- | --- | --- |
+| <img src="docs/demo-evidence/finished-door-closed.jpg" width="250" alt="The finished door closed: white six-panel leaf with painted rust, ivy at two corners, the distance sensor on top of the frame, standing on blue resin water."> | <img src="docs/demo-evidence/point-cloud-on-door-screen.jpg" width="250" alt="The door open. The screen inside the frame shows a room made of scattered points of light on black, partly formed."> | <img src="docs/demo-evidence/room-on-door-screen.jpg" width="250" alt="The door open. The screen inside the frame shows the finished laundry courtyard, with red, yellow and blue washing under a hanging lamp, reflected in the resin water in front."> |
+| The finished door, closed and waiting. | The point-cloud reveal playing on the installed screen. | The finished joyful room, “The laundry courtyard”, on the installed screen. |
+
+<img src="docs/demo-evidence/keepsake-on-phone.jpg" width="200" alt="Phone browser screenshot. The page shows the laundry courtyard through a white door frame with ivy at its corners. The address bar reads vaultpi.local.">
+
+The keepsake for the same room, open in my phone's browser. The address bar reads `vaultpi.local`, the Pi's name on the local network, so the phone was served by the Pi.
+
+### Functional checkpoint
 
 The functional checkpoint is the midpoint review. It had two stages. The door was first proven in simulation, and the hardware stage followed directly after it.
 
-### Simulation stage
+#### Simulation stage
 
-Committed <mark><b>Nov 30, 2026 at 18:36 EST</b></mark> (commit `cfd25cb`). [Slides](docs/midpoint/index.html) · [One-page overview](docs/midpoint/overview.html) · [Recorded visit](docs/midpoint/one-visit.mp4) · [Display replay](docs/midpoint/display-replay.mp4)
+Committed <b>Nov 30, 2026 at 18:36 EST</b> (commit `cfd25cb`). [Slides](docs/midpoint/index.html) · [One-page overview](docs/midpoint/overview.html) · [Recorded visit](docs/midpoint/one-visit.mp4) · [Display replay](docs/midpoint/display-replay.mp4)
 
 In this stage the logic, the mechanical design and the room pipeline worked, and the physical inputs were simulated.
 
@@ -431,37 +570,31 @@ In this stage the logic, the mechanical design and the room pipeline worked, and
 
 The [display replay](docs/midpoint/display-replay.mp4) shows the room film as the screen presents it: the point cloud filling in and resolving into the finished room inside the door frame.
 
-### Hardware stage
+#### Hardware stage
 
-This is the stage where the hardware worked with no visitor interface. The individual parts were first working on the breadboard on <mark><b>Dec 5, 2026 at about 11 PM EST</b></mark>: the reed switch, the microswitch, the servo, the DSI display and the piezo. Each part was tested on its own, not as a whole system. The microswitch and the servo were later taken out of the build.
+This is the stage where the hardware worked with no visitor interface. The individual parts were first working on the breadboard on <b>Dec 5, 2026 at about 11 PM EST</b>: the reed switch, the microswitch, the servo, the DSI display and the piezo. Each part was tested on its own, not as a whole system. The microswitch and the servo were later taken out of the build.
 
-The saved records of these tests are from <mark><b>Dec 6, 2026</b></mark>. Every component was wired to the Pi on the bench and driven from a keyboard, and the results were read off a terminal on the connected monitor. The test controller has no voice and plays no films.
+The saved records of these tests are from <b>Dec 6, 2026</b>. Every component was wired to the Pi on the bench and driven from a keyboard, and the results were read off a terminal on the connected monitor. The test controller has no voice and plays no films.
 
 | Component | Result | Evidence |
 | --- | --- | --- |
 | Reed switch and latch microswitch | All four on/off combinations read correctly | [Switch test](#switches) |
-| Piezo knock sensor | Double knock recognized at <mark><b>19:47:43</b></mark> | [Knock test](#knock) |
-| Servo latch | Release accepted at <mark><b>20:32:06</b></mark>, reset at <mark><b>20:32:10</b></mark> | [Servo test](#servo-release), [video](#servo-clips) |
+| Piezo knock sensor | Double knock recognized at <b>19:47:43</b> | [Knock test](#knock) |
+| Servo latch | Release accepted at <b>20:32:06</b>, reset at <b>20:32:10</b> | [Servo test](#servo-release), [video](#servo-clips) |
 | VL53L0X distance sensor | 16 readings from 34 to 347 mm | [Range test](#distance-sensor) |
 | DSI display | Lit and showing the Pi desktop inside the printed frame | [Photos](#assembled-door) |
 
-Between this stage and <mark><b>Dec 7, 13:48 EST</b></mark> the parts were joined into one automatic visit: the exhibit controller, the recorded voice, speech recognition, emotion matching, the 24 films and the phone keepsake.
+Between this stage and <b>Dec 7, 13:48 EST</b> the parts were joined into one automatic visit: the exhibit controller, the recorded voice, speech recognition, emotion matching, the 24 films and the phone keepsake.
 
-## User testing
-
-No user testing has been done yet. Demo Day on <mark><b>Dec 7</b></mark> was meant to be the first time people other than me used the door, and it did not run.
-
-User studies will be carried out at the Demo Day open house at Cornell Tech on <mark><b>Dec 8, 2026</b></mark>. I will watch at least two visitors use the door without coaching and record where the conversation breaks down: interruptions, delays, sentences the door mishears, and rooms that do not match what the visitor said. This section will be updated with what I observe.
-
-## Servo removal
+### Servo removal
 
 The servo worked during bench testing, as the [clips above](#servo-clips) show. After a hardware incident, it stopped working on Demo Day, so I dropped the door lock. Visitors still knock, answer the question and wait for the spoken invitation before opening the door by hand. The [bench terminal log](docs/bench-evidence/servo-release-terminal.png) records the release command and reset.
 
-## Bench process
+### Bench process
 
 The switch, piezo and servo tests used the keyboard-driven mechanics controller. The approach sensor test read distances directly from the sensor on the Pi. The exhibit runner handles the approach, spoken answer and room selection automatically.
 
-### Switches
+#### Switches
 
 1. On the Raspberry Pi, start the controller with `~/door/bin/python ~/door-bench/door_proto.py --no-status-led`. Leave the magnet away from the reed switch and the microswitch lever released. Type `s` and press Enter. Both readings should be `False`.
 2. Hold the lever down and type `s` again. Only `bolt_engaged` should turn `True`. Release the lever, bring the magnet to the reed switch, and check again. Now only `door_closed` should be `True`.
@@ -469,72 +602,164 @@ The switch, piezo and servo tests used the keyboard-driven mechanics controller.
 
 ![Raspberry Pi terminal showing four sensor checks in order: both switches inactive, latch only, door only, then both active.](docs/bench-evidence/door-and-latch-switch-test.png)
 
-<mark><b>December 6, 2026</b></mark> · All four combinations registered on the Pi. The controller started in `ERROR` with both switches open and continued reporting live readings during the test. With both inputs active, `r` resets the controller to `IDLE`.
+<b>December 6, 2026</b> · All four combinations registered on the Pi. The controller started in `ERROR` with both switches open and continued reporting live readings during the test. With both inputs active, `r` resets the controller to `IDLE`.
 
-### Knock
+#### Knock
 
 1. Hold the magnet at the reed switch and keep the latch lever pressed. Type `r` and wait for `VERIFY_LOCK → IDLE`. Give the knock sensor two seconds to settle.
 2. Tap the wood holding the piezo twice, about 0.3 seconds apart. Watch the terminal for a `knock` on each tap and `IDLE → LISTENING` after the second.
 
 ![Pi terminal showing two knock events, entry into LISTENING, and a return to IDLE after the destination timeout.](docs/bench-evidence/piezo-double-knock-test.png)
 
-<mark><b>December 6, 2026</b></mark> · The piezo registered both taps. A later standalone test also confirmed that knocking worked. At <mark><b>19:47:43</b></mark> the controller recognized the double knock and entered `LISTENING`. With no destination entered, it returned to `IDLE` 20 seconds later.
+<b>December 6, 2026</b> · The piezo registered both taps. A later standalone test also confirmed that knocking worked. At <b>19:47:43</b> the controller recognized the double knock and entered `LISTENING`. With no destination entered, it returned to `IDLE` 20 seconds later.
 
-### Servo release
+#### Servo release
 
 With the servo powered on the bench, knock twice and wait for `LISTENING`. Type `d` to select a destination, then `w` to signal that the scene is ready. The servo moved when the controller accepted `w`. Type `r` with both switches active to reset.
 
 ![Pi terminal showing two knocks followed by destination selection, acceptance of WORLD_READY, and a reset to IDLE in session 2.](docs/bench-evidence/servo-release-terminal.png)
 
-<mark><b>December 6, 2026</b></mark> · Session 2 entered `LISTENING` at <mark><b>20:31:54</b></mark>. The Pi logged `WORLD_READY accepted` and entered `READY` at <mark><b>20:32:06</b></mark>. After the operator reset, it confirmed “closed and latched” and returned to `IDLE` at <mark><b>20:32:10</b></mark>.
+<b>December 6, 2026</b> · Session 2 entered `LISTENING` at <b>20:31:54</b>. The Pi logged `WORLD_READY accepted` and entered `READY` at <b>20:32:06</b>. After the operator reset, it confirmed “closed and latched” and returned to `IDLE` at <b>20:32:10</b>.
 
-### Distance sensor
+#### Distance sensor
 
 On the Raspberry Pi, run the [VL53L0X range test in Step 8 of the bench guide](docs/PI4_BENCH_GUIDE.md#8-wire-and-test-the-required-approach-sensor). It reads the sensor over I²C and prints the distance in millimeters every half second.
 
 ![SSH terminal on vaultpi showing VL53L0X distance readings starting at 34 mm, reaching 347 mm and ending at 248 mm.](docs/bench-evidence/vl53l0x-range-test.png)
 
-<mark><b>December 6, 2026</b></mark> · The Pi received 16 visible readings ranging from 34 to 347 mm. The door now triggers below 300 mm and checks the distance again after an unanswered 20-second invitation.
+<b>December 6, 2026</b> · The Pi received 16 visible readings ranging from 34 to 347 mm. The door now triggers below 300 mm and checks the distance again after an unanswered 20-second invitation.
 
-## Course labs
+## 4. Archive of code and design files
+
+Everything used in the final design is in this repository: the code that runs on the door, the tools that made the rooms, the CAD, the wiring, the voice lines, the films and the guides.
+
+### Repository map
+
+| Folder | What it holds |
+| --- | --- |
+| [`raspberry-pi/`](raspberry-pi) | The door's controller. [`exhibit.py`](raspberry-pi/exhibit.py) is the visit state machine, [`door_proto.py`](raspberry-pi/door_proto.py) reads the knock and reed inputs, [`exhibit_media.py`](raspberry-pi/exhibit_media.py) handles speech and film playback, [`emotion_rooms.py`](raspberry-pi/emotion_rooms.py) matches a sentence to a room, [`prepare_room.py`](raspberry-pi/prepare_room.py) builds each film, [`room_qr.py`](raspberry-pi/room_qr.py) draws the QR cards, [`generate_voice.py`](raspberry-pi/generate_voice.py) makes the voice lines and [`test_exhibit.py`](raspberry-pi/test_exhibit.py) tests the controller. Also the 34 voice lines and 24 QR cards. |
+| [`output/atlas-school-pi/`](output/atlas-school-pi) | The [Pi launcher](output/atlas-school-pi/run.py), 24 finished films and 24 keepsake GIFs. The [school guide](docs/SCHOOL.md) pairs them with the controller in `raspberry-pi/`. |
+| [`pc-controller/`](pc-controller) | The Node tools that make a room: scene brief, image generation, the Atlas request, room geometry, the three.js viewer, the film recorder and the keepsake |
+| [`hardware/cad/`](hardware/cad) | The Blender script [`build_study.py`](hardware/cad/build_study.py) that generates the model, the printable STLs, the plate layout previews, the wiring cutaway and the [print checklist](hardware/cad/PRINT_CHECKLIST.md) |
+| [`hardware/diagrams/`](hardware/diagrams) | The system architecture and visitor state machine as Mermaid diagrams |
+| [`docs/`](docs) | The guides, the wiring schedule, the bill of materials, the midpoint review, the bench and Demo Day evidence, the knock marker and the user-testing videos |
+| [`output/`](output) | Generated assets: 3D models, source films and keepsakes for all 24 rooms |
+
+### Rebuilding the door
+
+The finished rooms and printable parts are included. The Pi needs a one-time software and model installation.
+
+1. **Print and assemble the door.** Follow the [CAD study and assembly notes](hardware/cad/README.md) and the [print checklist](hardware/cad/PRINT_CHECKLIST.md). The STL files are in [`hardware/cad/single-frame`](hardware/cad/single-frame). The same notes cover the resin pour.
+2. **Wire it.** Follow the [pin-by-pin wiring schedule](docs/HARDWARE_AND_WIRING.md) and the [wiring diagram](hardware/cad/single-frame/door-to-pump-house-wiring.png). The parts are listed under [Parts needed](#parts-needed).
+3. **Set up the Pi and test each part alone.** The [bench guide](docs/PI4_BENCH_GUIDE.md) goes from a bare Pi to a lit screen, then the switches, the knock sensor, the microphone and the distance sensor.
+4. **Install the controller and rehearse.** The [exhibit setup guide](docs/EXHIBIT_SETUP.md) installs the speech and emotion models, tests the glued reed switch, and runs a full visit.
+5. **Run the final build.** Follow the [school guide](docs/SCHOOL.md) to copy the controller and [finished kit](output/atlas-school-pi) to the Pi. Launch it with `python3 ~/door-bench/atlas-school-pi/run.py`.
+6. **Make new rooms or voice lines, if wanted.** The [room authoring notes](pc-controller/README.md) cover the room pipeline, and [`generate_voice.py`](raspberry-pi/generate_voice.py) makes the voice lines. Both need API keys, which are not in the repository.
+
+### Design patterns
+
+These are the patterns the final design relies on. Each is described in section 2 and implemented in [`raspberry-pi/`](raspberry-pi).
+
+| Pattern | What it does here |
+| --- | --- |
+| State machine with a timeout in every state | A visitor who walks away never leaves the door stuck. [Controller](#controller) |
+| Session numbers | A late result from an earlier visit, such as a slow transcript, is ignored. [Controller](#controller) |
+| Debounce and a pairing window | One knock that rings is counted once, and two knocks count as a pair only within one second. [Sensors](#sensors) |
+| Several readings before acting | Three distance readings in a row are needed, so one stray reading does not start a visit. [Sensors](#sensors) |
+| Check everything at startup | The controller refuses to run if any of the 24 films is missing or mistimed. [Playback](#playback) |
+| Content hash in the filename | An outdated voice recording can never play in place of a changed line. [Voice](#voice) |
+| One clock for sound and picture | Every spoken cue is timed from the film's playback position. [Playback](#playback) |
+| Everything on the device | Speech, matching and films are on the Pi, so a visit needs no network. [Demo Day failure](#demo-day-failure) |
+
+### Course labs
 
 **Lab 2, The Clock of Pi:** transforms the experience of waiting and elapsed time into the timing of the spoken invitation, knock window and on-screen reveal, using Raspberry Pi-controlled displays/outputs and physical interaction. This is the **conceptual extension**, not a claim of completing the lab's original clock deliverables.
 
-**Lab 3, Chatterboxes:** uses a spoken feeling to choose a room and conversational feedback, with microphone capture, voice activity detection / turn endpointing, TTS, and physical sensors. Actual tests must examine interruptions, delays, misunderstandings and at least two participants; simply including a microphone is not enough. Those tests are scheduled for the [Dec 8 open house](#user-testing).
+**Lab 3, Chatterboxes:** uses a spoken feeling to choose a room and conversational feedback, with microphone capture, voice activity detection / turn endpointing, TTS, and physical sensors. Actual tests must examine interruptions, delays, misunderstandings and at least two participants; simply including a microphone is not enough. Those tests took place at the Dec 8 open house and are reported under [User testing](#user-testing).
 
 Course materials: [Lab 2 Fall2026](https://github.com/IRL-CT/Interactive-Lab-Hub/tree/Fall2026/Lab%202) and [Lab 3 Fall2026](https://github.com/IRL-CT/Interactive-Lab-Hub/tree/Fall2026/Lab%203).
 
-## Reference
+### Reference
 
 [Set up the live door and rehearse it with one existing film](docs/EXHIBIT_SETUP.md) · [Run the door at school](docs/SCHOOL.md) · [Emotion wheel](docs/emotion-wheel.png)
 
 [Explore the 24 Atlas rooms on the authoring PC](http://127.0.0.1:4317/rooms) · [3D models](output/anywhere-door-atlas) · [Portrait source films](output/anywhere-door-films) · [Run the room viewer](pc-controller/README.md#the-24-illustrated-exhibit-rooms)
 
-On the glued door, the magnet passes the reed just before the door shuts. Start fully closed and use `--reed-pass` to track each complete opening and closing. [Individual reed test and position reset](docs/EXHIBIT_SETUP.md#test-the-glued-reed-switch-by-itself)
-
 [Door-to-pump-house wiring study (includes the earlier servo branch)](hardware/cad/single-frame/door-to-pump-house-wiring.png)
 
-[Printable ground tray](hardware/cad/single-frame/water-deck.stl) · [Single-frame door assembly, 12 printable STLs and resin pour instructions](hardware/cad/README.md)
-
-[Watch the underground Egypt tabletop visit](docs/mockup/underground-egypt-realtime.mp4) · [Black-screen still](docs/mockup/black-screen.png) · [Editable Blender mockup](docs/mockup/tabletop.blend)
-
-The film opens with “I want to see an underground egypt” typed into the prototype’s Destination field. After submission, the printed-door mockup shows the live recording of that visit, from the entrance animation through the Atlas room reveal. To change the screen in Blender, select **Active area envelope**, open its material and load portrait footage into **Prototype footage**. For a video editor, use the [black-screen plate](docs/mockup/black-screen-plate.mp4) and [animated luma matte](docs/mockup/screen-matte.mp4), aligned to the cut from the prompt to the tabletop. At 1280 × 960, corner-pin the full portrait image to (557, 192) upper left, (807, 187) upper right, (562, 637) lower left and (799, 620) lower right. The matte clips the image to the bezel as the leaf opens.
+[Printable ground tray](hardware/cad/single-frame/water-deck.stl) · [Single-frame door assembly, printable STLs and resin pour instructions](hardware/cad/README.md)
 
 [Labelled wiring cutaway](hardware/cad/single-frame/wiring-cutaway.svg) · [Pin-by-pin wiring schedule](docs/HARDWARE_AND_WIRING.md) · [Open-door visitor view](hardware/cad/single-frame/aperture.png)
 
-## Documents
+## 5. Video demonstrating testing
 
-The November 29 CAD study records the current display, scenery and keepsake design. The hardware and wiring guide covers the DSI display, approach sensor, audio and historical latch wiring. The setup guide covers room staging and phone pickup.
+### User testing
 
-- [Concept pitch and constraints](docs/CONCEPT.md)
-- [Project phases, risks, acceptance checks](docs/PLANNING.md)
-- [Technical architecture / signal & API flow](docs/TECHNICAL_ARCHITECTURE.md)
-- [Hardware inventory, GPIO proposal, power and safety](docs/HARDWARE_AND_WIRING.md)
-- [Visitor journey, voice interaction and door states](docs/INTERACTION_DESIGN.md)
-- [Bill of materials](docs/BOM.md)
-- [Current CAD study and fabrication requirements](hardware/cad/README.md)
-- [Standalone Mermaid diagrams](hardware/diagrams/README.md)
-- [Raspberry Pi implementation notes](raspberry-pi/README.md)
-- [PC renderer and API controller notes](pc-controller/README.md)
+The door was tested with the public at the Demo Day open house in the MakerLAB at Cornell Tech on <b>Dec 8, 2026</b>, the day after it failed to run at Demo Day. It ran the final build described in [section 2](#2-functioning-project). Visitors ranged from young children with a parent beside them to older adults.
 
-Start with the [door assembly and fit notes](hardware/cad/README.md). Measure the actual module and connected parts before fixing their mounts.
+#### Recorded visits
+
+| Visit 1 | Visit 2 | Visit 3 |
+| --- | --- | --- |
+| <img src="docs/user-testing/visit-1-excerpt.gif" width="200" alt="Animated excerpt: a seated visitor wearing earbuds reaches forward and opens the small door. A glow appears on the screen inside it while two onlookers watch from behind the table."> | <img src="docs/user-testing/visit-2-excerpt.gif" width="200" alt="Animated excerpt: a standing visitor wearing earbuds reaches out, pulls the small door open by its edge and leans in to look at the glowing screen inside."> | <img src="docs/user-testing/visit-3-excerpt.gif" width="200" alt="Animated excerpt: a visitor wearing earbuds holds his knuckles up to the small door, then pulls it open. The screen inside begins to glow."> |
+| Excerpt, 0:12 to 0:23. [Full clip with sound, 50 s](docs/user-testing/visit-1.mp4) | Excerpt, 0:11 to 0:22. [Full clip with sound, 51 s](docs/user-testing/visit-2.mp4) | Excerpt, 0:07 to 0:18. [Full clip with sound, 39 s](docs/user-testing/visit-3.mp4) |
+
+Each clip follows one visitor at the door, wearing the earbuds. They listen, open the door by hand, and watch the passage play and the point cloud gather into a room. The three visitors were given three different rooms. In each clip the door is opened between 0:13 and 0:15 and the finished room appears about 24 seconds later, which matches the 24.5 seconds of passage and reveal built into every film. In visit 3 the room arrives just as the clip ends.
+
+#### Method
+
+This was observation in a public setting, not a controlled study. Visitors came to the table by choice, so the sample is one of convenience. I stood beside the door as its builder and operator, answered questions, and watched each visit from start to finish. I filmed three visits on my phone. The door itself stores no audio and no transcripts. The findings below are my observations as the operator, written up after the event. I did not count the visitors or time them with a stopwatch, so the findings are qualitative.
+
+Two things differed from the design described in section 2. The door's voice was heard through earbuds, not the speaker. And a handwritten sign and the [knock marker](#after-demo-day) gave instructions that the design leaves to the door's voice.
+
+I had planned to watch visitors use the door without coaching. That was not possible, and the reason is the second finding.
+
+#### Findings
+
+**1. Every visitor completed a visit.** Each visitor who began a visit reached the finished room. They triggered the invitation, knocked, answered the question aloud, opened the door and watched the room appear. This held across the whole age range, from children to older adults. Once a visitor had been told how the visit starts, the sequence of approach, knock, speak and open was one that people of very different ages could carry out.
+
+**2. Visitors needed a short explanation before they would begin.** No visitor started unprompted. Each asked, or waited to be told, how the door worked. My reading is that this was caution more than confusion. The door is a small, hand-painted, visibly handmade object on a table at an exhibition, and visitors treated it as people treat exhibits: they did not want to break it or do the wrong thing. Norman (2013) separates what an object lets a person do from the signifiers that tell them where to act and that acting is allowed. The door had the first without the second. It can be knocked on and pulled open, but nothing about a delicate model on display invites a stranger to hit it. The knock marker and the sign were added to give that permission. The earbuds may have made this worse. Onlookers could watch a visit but could not hear the door's prompts, so they could not learn the sequence before their own turn. This reading is an interpretation. I did not ask visitors why they hesitated, and a follow-up study should.
+
+**3. The knock sensor missed light knocks.** Visitors knocked with very different force, and the sensor did not respond to the lighter knocks. The piezo disc feeds a comparator with one fixed threshold, and before the open house I had only ever tested it with my own knock. A knock below the threshold does not register, so the door gives no response and the visitor has to knock again, harder. This finding pulls against the previous one. Visitors were careful not to damage the door, and the door asked them to hit it harder. The marker's instruction to knock “hard” works against the object's fragile look. A threshold set for one person's hand is calibrated for the builder, not for the public.
+
+**4. Visitors enjoyed it, and children came back for a second turn.** Visitors described the experience as enjoyable, the younger children most of all. The younger children took a second turn to see whether a different answer would give a different room. That suggests they understood the link between what they said and what appeared, and that 24 rooms is enough variety to reward a second visit. The visit is also short, which makes a second turn easy.
+
+**5. Visitors could not save their keepsakes, and regretted it.** The QR code leads to a file served by the Pi, so the phone has to reach the Pi over a local network. At the venue it could not, and no visitor was able to save a room. Visitors said they were sorry to leave without it. Two things follow. First, the keepsake is wanted, which supports the idea in the first concept that a take-home object makes the room feel like the visitor's own. Second, the failure sits at the worst point in the visit. The door promises the keepsake aloud and on screen, and the promise breaks in the last seconds. People weigh the end of an experience heavily when they judge it afterwards (Kahneman et al., 1993), so a broken last step costs more than its length suggests.
+
+**6. The wait before the room appears is too long.** After the visitor opens the door, the film plays 24.5 seconds of passage and point-cloud reveal before the finished room appears. In the three recordings the visitor has already spent at least 13 to 15 seconds at the closed door before opening it. Watching visitors, I judged that their anticipation rose through the first part of this wait and then levelled off, so the last part of the passage added delay without adding excitement. The passage dates from the live-generation design, where it covered real work: a new room took about two minutes to build. Showing work in progress can make a wait feel worthwhile (Buell & Norton, 2011), and an occupied wait feels shorter than an empty one (Maister, 1985). In the final build the room already exists. The passage is now theatre, and its length is a choice. This is my judgment as an observer. I did not measure it.
+
+#### Lab 3 criteria
+
+| Lab 3 asks the tests to examine | What was observed |
+| --- | --- |
+| At least two participants | More than two visitors, three of them filmed |
+| Delays | The wait before the room appears, finding 6 |
+| Misunderstandings | Visitors unsure how to start, finding 2. Light knocks not registering, finding 3. |
+| Interruptions | Not recorded. I did not note a visitor talking over the door or opening it early. How the controller handles an early opening is under [Controller](#controller). |
+
+#### Limitations
+
+- I was the builder, the operator and the only observer, which invites a favourable reading.
+- There are no counts, timings, interviews or questionnaires.
+- The three recordings are of adult visitors. The visits by children and older adults were observed but not filmed.
+- The open house audience was friendly and met the door once, as a novelty.
+- The voice was heard through earbuds, so the speaker in the design is untested with the public.
+- The keepsake step could not be completed, so it is untested with the public.
+- I did not ask visitors whether their room matched the feeling they described, so the emotion matching is also untested with the public.
+
+#### Changes these findings point to
+
+| Finding | Change |
+| --- | --- |
+| Visitors need permission to touch | Keep the knock marker. Play the voice through the speaker, so the door's own invitation does the instructing and onlookers learn the sequence by listening. |
+| Light knocks are missed | Lower the comparator threshold and set it with knocks from several people, children included. Better, read the piezo through an analog-to-digital converter and adapt the threshold to the hand and the room. |
+| The venue network blocks the keepsake | Host the 24 GIFs at a public HTTPS address, as the first plan intended, so the QR code works over mobile data. |
+| The wait is too long | Cut the passage, now 24.5 seconds, to about half and test again. |
+| The evidence is thin | Count the visits, time each stage from the controller log, and ask each visitor two questions: did the room fit, and what would they change. |
+
+#### Sources
+
+- Buell, R. W., & Norton, M. I. (2011). The labor illusion: How operational transparency increases perceived value. *Management Science, 57*(9), 1564–1579.
+- Kahneman, D., Fredrickson, B. L., Schreiber, C. A., & Redelmeier, D. A. (1993). When more pain is preferred to less: Adding a better end. *Psychological Science, 4*(6), 401–405.
+- Maister, D. H. (1985). The psychology of waiting lines. In J. A. Czepiel, M. R. Solomon, & C. F. Surprenant (Eds.), *The service encounter*. Lexington Books.
+- Norman, D. A. (2013). *The design of everyday things* (Revised and expanded ed.). Basic Books.

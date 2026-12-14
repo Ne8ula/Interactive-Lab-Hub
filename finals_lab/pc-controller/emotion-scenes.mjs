@@ -2,6 +2,8 @@ import {createHash, randomUUID} from 'node:crypto';
 import {link, mkdir, readFile, rename, rm, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+import gallery from '../output/anywhere-door-atlas/gallery.json' with {type:'json'};
 import scenes from './emotion-scenes.json' with {type:'json'};
 import {mapReference} from './live.mjs';
 import {roomMedia} from './atlas-room.mjs';
@@ -9,12 +11,40 @@ import {roomMedia} from './atlas-room.mjs';
 const art = new URL('../output/anywhere-door/', import.meta.url);
 const artwork = label => new URL(label + '.png', art);
 const models = new URL('../output/anywhere-door-atlas/', import.meta.url);
-const keepsakes = new URL('../output/anywhere-door-keepsakes/', import.meta.url);
+const keepsakes = new URL('../output/atlas-school-pi/keepsakes/', import.meta.url);
+const saved = new Map(Object.entries(gallery).map(([label, room]) => [room.id, label]));
+const readPoints = async (label, kind) =>
+  gunzipSync(await readFile(new URL(label + '.' + kind + '.gz', models)));
 
 export function emotionCollection(db, directory, rooms) {
-  db.exec('CREATE TABLE IF NOT EXISTS emotion_scenes (label TEXT PRIMARY KEY, visit TEXT UNIQUE NOT NULL, source_hash TEXT NOT NULL)');
-  const find = db.prepare(`SELECT e.visit, e.source_hash, r.stage, r.error FROM emotion_scenes e
+  db?.exec('CREATE TABLE IF NOT EXISTS emotion_scenes (label TEXT PRIMARY KEY, visit TEXT UNIQUE NOT NULL, source_hash TEXT NOT NULL)');
+  const find = db?.prepare(`SELECT e.visit, e.source_hash, r.stage, r.error FROM emotion_scenes e
     JOIN rooms r ON r.id=e.visit WHERE e.label=?`);
+
+  // The exhibit gallery contains only public assets. Live visits stay in the local database.
+  function isSaved(path) {
+    return saved.has(path.split('/')[3]);
+  }
+
+  async function serveSaved(method, path, send) {
+    if (method !== 'GET') return send(405, {error:'Saved rooms are read-only.'});
+    const [, , , id, action, ...rest] = path.split('/');
+    const label = saved.get(id);
+    if (rest.length || !label) return send(404, {error:'Unknown room.'});
+    const binary = 'application/octet-stream';
+    switch (action) {
+      case undefined: {
+        const {camera, distance, travelScale, overscan, focus} = gallery[label];
+        return send(200, {stage:'ready', camera, distance, travelScale, overscan, focus,
+          hasGeometry:true, hasGif:true, gifCurrent:true});
+      }
+      case 'cloud': return send(200, await readPoints(label, 'cloud'), binary);
+      case 'room.spz': return send(200, await readFile(new URL(label+'.spz', models)), binary);
+      case 'surfaces.glb': return send(200, await readFile(new URL(label+'.glb', models)), binary);
+      case 'gif': return send(200, await readFile(new URL(label+'.gif', keepsakes)), 'image/gif');
+      default: return send(404, {error:'Unknown room asset.'});
+    }
+  }
 
   async function exportKeepsake(id) {
     const row=db.prepare('SELECT label FROM emotion_scenes WHERE visit=?').get(id);
@@ -36,7 +66,7 @@ export function emotionCollection(db, directory, rooms) {
 
   function catalog() {
     return scenes.map(({label, sector}) => {
-      const row = find.get(label);
+      const row = find?.get(label) ?? (gallery[label] && {stage:'ready', visit:gallery[label].id});
       return {label, sector, stage:row?.stage ?? 'artwork', error:row?.error ?? null,
         image:'/rooms/art/' + label + '.png', viewer:row?.stage === 'ready' ? '/room?visit=' + row.visit : null};
     });
@@ -55,7 +85,9 @@ export function emotionCollection(db, directory, rooms) {
     const depth = list.find(r => path === '/rooms/'+r.label+'/depth.bin');
     if (depth) {
       if (!depth.viewer) return send(409,{error:'Room depth is still preparing.'});
-      return send(200,await readFile(join(directory,find.get(depth.label).visit,'depth.bin')),'application/octet-stream');
+      const local = find?.get(depth.label);
+      const bytes = local ? await readFile(join(directory,local.visit,'depth.bin')) : await readPoints(depth.label,'depth');
+      return send(200,bytes,'application/octet-stream');
     }
     const image = path.startsWith('/rooms/art/');
     const room = list.find(r => path === (image ? r.image : '/rooms/' + r.label));
@@ -70,6 +102,10 @@ export function emotionCollection(db, directory, rooms) {
     const input = artwork(label);
     const hash = createHash('sha256').update(await readFile(input)).digest('hex');
     let row = find.get(label);
+    if (!row && gallery[label]) {
+      if (gallery[label].sourceHash !== hash) throw Error(label + ' artwork differs from the saved gallery.');
+      return;
+    }
     if (row && row.source_hash !== hash) throw Error(label + ' artwork differs from the reserved Atlas source.');
     if (!row) {
       const id = randomUUID();
@@ -135,7 +171,7 @@ export function emotionCollection(db, directory, rooms) {
     if (failure) throw failure;
     console.log('All 24 Atlas rooms are ready.');
   }
-  return {handle,build,catalog,exportKeepsake};
+  return {handle,build,catalog,exportKeepsake,isSaved,serveSaved};
 }
 
 function galleryPage(title, content) {

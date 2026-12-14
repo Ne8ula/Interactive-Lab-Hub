@@ -462,6 +462,7 @@ def camera(position, target, width):
 
 
 scene.render.engine = "CYCLES"
+scene.render.use_stamp_filename = False
 scene.cycles.samples = 10
 scene.cycles.use_denoising = True
 scene.world = bpy.data.worlds.new("Soft studio")

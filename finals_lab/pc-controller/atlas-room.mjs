@@ -157,13 +157,11 @@ export async function roomMedia(folder){
   const legacyTime=gifCurrent?0:await modified(legacy);
   return {hasGeometry:!!mesh,output,gif:gifCurrent?output:legacy,gifCurrent,hasGif:gifCurrent||(legacyTime>0&&legacyTime>=mesh)};
 }
-export function roomHandler(db,directory,{readOnly=false}={}){
-  if (!readOnly) {
-    db.exec("CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, credits INTEGER NOT NULL, stage TEXT NOT NULL, views TEXT, splats TEXT, error TEXT)");
-    if(!db.prepare('PRAGMA table_info(rooms)').all().some(c=>c.name==='view_count'))db.exec('ALTER TABLE rooms ADD COLUMN view_count INTEGER NOT NULL DEFAULT 6');
-    if(!db.prepare('PRAGMA table_info(rooms)').all().some(c=>c.name==='depth_credits'))db.exec('ALTER TABLE rooms ADD COLUMN depth_credits INTEGER NOT NULL DEFAULT 0');
-    db.exec("UPDATE rooms SET credits=CASE WHEN stage='depth' THEN depth_credits ELSE 0 END,stage='failed' WHERE stage IN ('reference','depth') AND id IN (SELECT id FROM visits WHERE status='failed')");
-  }
+export function roomHandler(db,directory){
+  db.exec("CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, credits INTEGER NOT NULL, stage TEXT NOT NULL, views TEXT, splats TEXT, error TEXT)");
+  if(!db.prepare('PRAGMA table_info(rooms)').all().some(c=>c.name==='view_count'))db.exec('ALTER TABLE rooms ADD COLUMN view_count INTEGER NOT NULL DEFAULT 6');
+  if(!db.prepare('PRAGMA table_info(rooms)').all().some(c=>c.name==='depth_credits'))db.exec('ALTER TABLE rooms ADD COLUMN depth_credits INTEGER NOT NULL DEFAULT 0');
+  db.exec("UPDATE rooms SET credits=CASE WHEN stage='depth' THEN depth_credits ELSE 0 END,stage='failed' WHERE stage IN ('reference','depth') AND id IN (SELECT id FROM visits WHERE status='failed')");
   const lookup=id=>db.prepare('SELECT * FROM rooms WHERE id=?').get(id);
   async function run(id,folder,title){
     const prompt=await reconstructionPrompt(folder,title);
@@ -240,7 +238,7 @@ export function roomHandler(db,directory,{readOnly=false}={}){
       db.exec('COMMIT');
     }catch(e){db.exec('ROLLBACK');throw e;}
   }
-  if (!readOnly) for(const row of db.prepare("SELECT rooms.id,visits.place FROM rooms JOIN visits ON rooms.id=visits.id WHERE visits.status='ready' AND rooms.stage IN ('views','splats')").all())resume(row.id,join(directory,row.id),row.place);
+  for(const row of db.prepare("SELECT rooms.id,visits.place FROM rooms JOIN visits ON rooms.id=visits.id WHERE visits.status='ready' AND rooms.stage IN ('views','splats')").all())resume(row.id,join(directory,row.id),row.place);
   async function handle(method,path,send){
     const visit=db.prepare("SELECT id,place FROM visits WHERE mode='live' AND status='ready' ORDER BY started DESC LIMIT 1").get();
     if(path==='/api/room')return send(visit?200:404,visit||{error:'No generated reference visit available.'});
@@ -256,7 +254,7 @@ export function roomHandler(db,directory,{readOnly=false}={}){
       const file=action==='gif'?gif:action==='surfaces.glb'?'room-surfaces.glb':'room.spz';
       return send(200,await readFile(join(folder,file)),action==='gif'?'image/gif':'application/octet-stream');
     }
-    const a=readOnly ? JSON.parse(await readFile(join(folder,'room-anchor.json'),'utf8')) : await getAnchor(folder);
+    const a=await getAnchor(folder);
     if(action==='cloud'&&method==='GET')return send(200,await readFile(join(folder,'rough-cloud.bin')),'application/octet-stream');
     if(action==='start'&&method==='POST'){
       const budget=Number(process.env.ATLAS_ROOM_BUDGET_CREDITS||0);
@@ -265,7 +263,7 @@ export function roomHandler(db,directory,{readOnly=false}={}){
       return send(202,{accepted:true});
     }
     if(!action&&method==='GET'){
-      if(!readOnly && ['views','splats'].includes(row?.stage))resume(id,folder,source.place);
+      if(['views','splats'].includes(row?.stage))resume(id,folder,source.place);
       return send(200,{stage:row?.stage||'idle',error:row?.error,camera:a.frame.camera,overscan:a.overscan,distance:a.distance,travelScale:a.travelScale,focus:a.focus?.pivot,credits:row?.credits??credits,viewCount:row?.view_count??viewCount,hasGeometry,hasGif,gifCurrent});
     }
     return send(405,{error:'Unsupported room request.'});

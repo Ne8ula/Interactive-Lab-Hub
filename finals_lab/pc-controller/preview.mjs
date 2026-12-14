@@ -1,5 +1,4 @@
 import http from 'node:http';
-import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -15,20 +14,18 @@ import {emotionCollection} from './emotion-scenes.mjs';
 const root=fileURLToPath(new URL('./',import.meta.url));
 const school = process.argv.includes('--school');
 if (!school) try { process.loadEnvFile(join(root,'.env')); } catch (error) { if(error.code!=='ENOENT') throw error; }
-const data=join(root,school && existsSync(join(root,'school-rooms')) ? 'school-rooms' : '.visits');
-if (school && !existsSync(join(data,'visits.sqlite'))) throw Error('Extract the complete Anywhere-Door-School.zip to load the saved rooms.');
+const data=join(root,'.visits');
 if (!school) await mkdir(data,{recursive:true});
-const db=new DatabaseSync(join(data,'visits.sqlite'), {readOnly:school});
+const db=school ? null : new DatabaseSync(join(data,'visits.sqlite'));
 if (!school) {
   db.exec("CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY, credits INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS visits(id TEXT PRIMARY KEY, place TEXT, mode TEXT, started INTEGER, status TEXT, message TEXT)");
   db.prepare("UPDATE visits SET status='failed',message='Preview server restarted. Start a new visit.' WHERE status='preparing'").run();
 }
 const port=Number(process.env.DOOR_PREVIEW_PORT || 4317);
 const origin='http://127.0.0.1:'+port;
-const rooms=roomHandler(db,data,{readOnly:school});
+const rooms=school ? null : roomHandler(db,data);
 const collection=emotionCollection(db,data,rooms);
-const schoolVisits = new Set(school ? collection.catalog().filter(r=>r.viewer).map(r=>r.viewer.split('=')[1]) : []);
-if (school && schoolVisits.size !== 24) throw Error('The school gallery needs all 24 saved rooms. Extract the complete school ZIP.');
+if (school && collection.catalog().filter(room=>room.viewer).length !== 24) throw Error('The school gallery needs all 24 saved rooms.');
 const assets=new Map([['/','index.html'],['/app.js','app.js'],['/scene.js','scene.js'],['/entrance.js','entrance.js'],['/style.css','style.css'],['/vision.mjs','vision.mjs']]);
 const types={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',css:'text/css',jpg:'image/jpeg',gif:'image/gif',bin:'application/octet-stream'};
 assets.set('/card-client.js','card-client.js');
@@ -67,14 +64,20 @@ http.createServer(async(req,res)=>{
     if (school) {
       if (req.method !== 'GET') return send(405,{error:'The school gallery is read-only.'});
       if (path==='/' || path==='/new') {res.writeHead(302,{Location:'/rooms'});return res.end();}
-      const id=path.match(/^\/api\/rooms\/([^/]+)/)?.[1];
+      const savedRoom=path.startsWith('/api/rooms/') && collection.isSaved(path);
       const gallery=path==='/rooms'||path.startsWith('/rooms/')||path==='/api/emotion-scenes';
-      if (!(gallery || (id && schoolVisits.has(id)) || ['/room','/style.css','/card-assets/room.js','/favicon.ico'].includes(path))) return send(404,{error:'Open the school gallery at /rooms.'});
+      if (!(gallery || savedRoom || ['/room','/style.css','/card-assets/room.js','/favicon.ico'].includes(path))) return send(404,{error:'Open the school gallery at /rooms.'});
     }
     if(req.method==='GET' && (path==='/rooms'||path.startsWith('/rooms/')||path==='/api/emotion-scenes'))
       return await collection.handle(path,send,url=>{res.writeHead(302,{Location:url});res.end();});
-    if(path==='/api/room'||path.startsWith('/api/rooms/'))return await rooms.handle(req.method,path,send);
-    if(req.method==='GET'&&path==='/'&&(!requested.searchParams.has('sample')||requested.searchParams.get('sample')==='garden'))return send(200,await readFile(join(root,'room.html')),types.html);
+    if(path.startsWith('/api/rooms/') && collection.isSaved(path))return await collection.serveSaved(req.method,path,send);
+    if(!school && (path==='/api/room'||path.startsWith('/api/rooms/')))return await rooms.handle(req.method,path,send);
+    if(req.method==='GET' && (path==='/' || path==='/room') && !requested.searchParams.has('sample')){
+      if(!requested.searchParams.has('visit') && (school || !db.prepare("SELECT 1 FROM visits WHERE mode='live' AND status='ready' LIMIT 1").get())){
+        res.writeHead(302,{Location:'/rooms'});return res.end();
+      }
+      return send(200,await readFile(join(root,'room.html')),types.html);
+    }
     if(path==='/api/comparison' || path==='/api/comparison/image')return await compare(req.method,path,send,data);
     if(req.method==='GET' && assets.has(path)){
       if(path.startsWith('/card-assets/'))res.setHeader('Access-Control-Allow-Origin','*');

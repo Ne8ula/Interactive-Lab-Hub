@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+/result.json
+/output/Anywhere-Door-School.zip
+/output/atlas-pi-test/
+/output/atlas-school-pi/controller/
+/output/studio-email/
+/output/qr-previews/
+/raspberry-pi/rooms/

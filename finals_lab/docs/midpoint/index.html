@@ -66,9 +66,9 @@
       <button type="button" data-evidence="worlds" aria-pressed="false">Generation</button>
     </div>
     <div id="signals" class="proof"><img class="terminal" src="simulation.png" alt="Captured simulation output shows the approach, knock, destination, door opening and simulated tap returning the saved GIF.">
-      <div class="links"><a href="visit-run.txt" target="_blank" rel="noopener">Visit log ↗</a><a href="controller-run.txt" target="_blank" rel="noopener">Controller log ↗</a><a href="simulate.py" download>Test script ↓</a></div></div>
+      <div class="links"><a href="visit-run.txt" target="_blank" rel="noopener">Visit log ↗</a><a href="controller-run.txt" target="_blank" rel="noopener">Controller log ↗</a><a href="../../raspberry-pi/test_exhibit.py" download>Current controller tests ↓</a></div></div>
     <div id="prints" class="proof" hidden><img class="cad-detail" src="service.webp" alt="Blender service view showing the display cables, Pi and components routed through the base">
-      <p><b>13 closed meshes.</b> The door cleared the frame in 32 poses through 85°.</p><div class="links"><a href="cad-run.txt" target="_blank" rel="noopener">CAD run &amp; hardware inventory ↗</a><a href="../../hardware/cad/single-frame/door-fit-parts.zip" download>13 STLs ↓</a></div></div>
+      <p><b>13 closed meshes.</b> The door cleared the frame in 32 poses through 85°.</p><div class="links"><a href="cad-run.txt" target="_blank" rel="noopener">CAD run &amp; hardware inventory ↗</a><a href="../../hardware/cad/single-frame/door-fit-parts.zip" download>Current 12 STLs ↓</a></div></div>
     <div id="worlds" class="proof" hidden><div class="proof-film"><img src="reference.webp" alt="Generated scene of a red armchair by an arched window"><img src="cloud.webp" alt="The same chair mapped in points"><img src="room.webp" alt="Finished 3D reading room"></div>
       <p><b>“A red armchair in a reading room.”</b><br>The first pass fills gaps behind objects. Twelve Atlas views refine the room.</p><div class="links"><a href="point-cloud-comparison.jpg" target="_blank" rel="noopener">Before &amp; after ↗</a><a href="generation-run.txt" target="_blank" rel="noopener">Generation records ↗</a></div></div>
     </div>
@@ -88,7 +88,7 @@
 <section class="slide dark display-slide" id="display" aria-labelledby="display-title" hidden>
   <div class="display-copy"><div class="kicker">Display HTML</div><h2 id="display-title">Through the<br><i>doorway</i></h2>
     <p class="lead">Drag to look past the armchair. Nearby background colors fill the gaps behind it as the room forms.</p>
-    <div class="actions"><button data-play-display type="button">Play the reveal</button><a id="live-display" href="http://127.0.0.1:4317/room?visit=bc28c51d-0e38-4b45-a130-0bf61cf3525d" target="_blank" rel="noopener">Open live display ↗</a></div>
+    <div class="actions"><button data-play-display type="button">Play the reveal</button><a id="live-display" href="http://127.0.0.1:4317/rooms" target="_blank" rel="noopener">Open final gallery ↗</a></div>
     <p class="fine">New scenes extend beyond all four edges of the display. The live viewer runs on the project PC.</p>
   </div>
   <div class="display-well"><video id="display-clip" playsinline muted preload="metadata" poster="display-poster.webp" aria-label="Capture of the HTML room viewer"></video></div>

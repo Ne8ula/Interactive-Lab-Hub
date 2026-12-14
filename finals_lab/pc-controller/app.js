@@ -20,7 +20,7 @@ let sample;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const query=new URLSearchParams(location.search);
 const samples=[sampleName,gardenName,atlasSampleName];
-const initialName=({atlas:atlasSampleName,'1':sampleName,observatory:sampleName})[query.get('sample')]||atlasSampleName;
+const initialName=({atlas:atlasSampleName,garden:gardenName,'1':sampleName,observatory:sampleName})[query.get('sample')]||atlasSampleName;
 let live=false;
 function showError(message){
   placeField.setCustomValidity(message);
@@ -71,7 +71,6 @@ $('operator').onsubmit=async event=>{
   if(confirm.disabled)return;
   const place=placeField.value.trim();
   if(!place){showError('Enter a destination.');return;}
-  if(!live && place.toLowerCase()===gardenName.toLowerCase()){location.assign('/room');return;}
   if(!live && !samples.some(name=>name.toLowerCase()===place.toLowerCase())){
     showError('Choose The mountain observatory, The tidal hall or The winter garden for an offline visit.');return;
   }

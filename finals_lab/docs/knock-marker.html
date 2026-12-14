@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anywhere Door Knock Marker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&display=swap">
+<style>
+:root {
+  /* one typeface for everything: a Mincho serif, like an anime film title */
+  --font: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', Georgia, serif;
+  --ink: #0c1a44;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #16304f; font-family: var(--font); font-weight: 500; padding: 16px; }
+.sheet {
+  width: 8.5in;
+  height: 11in;
+  margin: 0 auto;
+  padding: 0.75in;
+  background: #fff;
+  color: #555;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9mm;
+}
+.sheet p { margin: 0; font-size: 10pt; line-height: 1.6; text-align: center; max-width: 60ch; }
+.marks { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 9mm 12mm; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2mm; font-size: 8pt; }
+.mark {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  overflow: hidden;
+  /* shown only if the painting cannot render */
+  background: linear-gradient(#0f4dc2, #74bdf5 75%, #c7e8fa 76%, #4da8ea);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.mark img, .mark svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mark img:not([src]) { visibility: hidden; }
+.mark text { font-family: var(--font); fill: #fff; }
+.arc { font-weight: 600; font-size: 8px; letter-spacing: 0.14em; }
+.twice { font-weight: 500; font-size: 10.5px; letter-spacing: 0.04em; }
+.mark .hard { font-weight: 800; font-size: 9px; letter-spacing: 0.3em; fill: var(--ink); }
+.ruler { width: 50mm; height: 2.5mm; border: 0.3mm solid #555; border-top: 0; }
+@page { size: 8.5in 11in; margin: 0; }
+@media print {
+  body { padding: 0; background: none; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <p>Knock marker for the Anywhere Door. Pick the size that fits, cut along the edge of the circle and glue it with the ring centred over the knock sensor.</p>
+  <div class="marks" id="marks"></div>
+  <div class="ruler"></div>
+  <p>The bar above should measure 50 mm. If it does not, print again at 100% scale with background graphics turned on.</p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="knock-arc" d="M 16.93 29.33 A 39 39 0 0 1 83.07 29.33"/>
+  <path id="hard-arc" d="M 21.40 84.09 A 44.5 44.5 0 0 0 78.60 84.09"/>
+</defs></svg>
+<template id="mark">
+  <figure>
+    <div class="mark">
+      <img alt="">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Knock here twice, hard">
+        <text class="arc" text-anchor="middle"><textPath href="#knock-arc" startOffset="50%">KNOCK HERE</textPath></text>
+        <text class="twice" x="50" y="53.4" text-anchor="middle">twice</text>
+        <text class="hard" text-anchor="middle"><textPath href="#hard-arc" startOffset="50%">HARD</textPath></text>
+      </svg>
+    </div>
+    <figcaption></figcaption>
+  </figure>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="sky" type="x-shader/x-fragment">
+// A bright painted noon: blue sky, white cumulus, still water that mirrors them.
+// A white-painted ring in the middle opens onto a night full of stars; that ring is the knock target.
+precision highp float;
+varying vec2 vUv;
+const float H = 0.24;            // horizon, as a fraction of the disc height from the bottom
+const vec2 C = vec2(0.5);        // the knock target sits at the centre of the disc
+const float R = 0.20;            // ring radius
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec2 hash2(vec2 p){ float n = hash(p); return vec2(n, hash(p + n + 17.1)); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + vec2(17.3, 9.1); a *= 0.5; } return s; }
+
+vec3 skyGrad(float t){
+  vec3 c = vec3(0.78, 0.91, 0.98);
+  c = mix(c, vec3(0.45, 0.74, 0.96), smoothstep(0.00, 0.22, t));
+  c = mix(c, vec3(0.17, 0.50, 0.90), smoothstep(0.15, 0.60, t));
+  c = mix(c, vec3(0.06, 0.30, 0.76), smoothstep(0.50, 1.00, t));
+  return c;
+}
+// n cells across the disc; stars are sized to survive printing at 30 mm
+float stars(vec2 p, float n, float rare){
+  vec2 g = p * n, id = floor(g), f = fract(g);
+  vec2 o = hash2(id + 7.7) * 0.7 + 0.15;
+  float s = 1.0 - smoothstep(0.0, 0.05 + 0.09 * hash(id + 1.3), length(f - o));
+  return s * step(rare, hash(id)) * (0.4 + 0.6 * hash(id + 9.1));
+}
+// clouds are clusters of lit spheres, so every lobe is round like painted cumulus
+vec3 cluster(vec3 col, vec2 p, vec2 base, vec2 size, float rmin, float rmax, float seed, float haze){
+  vec2 rel = p - base;
+  if (abs(rel.x) > size.x * 0.5 + rmax + 0.02 || rel.y > size.y + rmax + 0.02) return col;
+  vec2 pw = p + (vec2(fbm(p * 16.0 + seed), fbm(p * 16.0 + seed + 7.3)) - 0.5) * 0.028
+              + (vec2(vnoise(p * 70.0 + seed), vnoise(p * 70.0 + seed + 3.1)) - 0.5) * 0.008;
+  float wsum = 0.0, e = -1.0;
+  vec3 nacc = vec3(0.0);
+  for (int i = 0; i < 44; i++) {
+    float fi = float(i) + seed * 13.0;
+    float v = (float(i) + hash(vec2(fi, 1.7))) / 44.0, u = hash(vec2(fi, 4.1)), k = hash(vec2(fi, 8.3));
+    float y = size.y * pow(v, 1.25);
+    float taper = 1.0 - 0.8 * y / size.y;
+    vec2 pc = base + vec2((u - 0.5) * size.x * taper, y);
+    float pr = mix(rmin, rmax, k) * (0.8 + 0.2 * taper);
+    for (int j = 0; j < 3; j++) {
+      vec2 c = pc; float r = pr;
+      if (j > 0) {
+        float ang = hash(vec2(fi, float(j) * 5.3)) * 6.2832;
+        c += pr * 0.85 * vec2(cos(ang), abs(sin(ang)) * 0.8 + 0.1);
+        r *= 0.52;
+      }
+      vec2 dv = pw - c;
+      float d2 = dot(dv, dv);
+      e = max(e, r - sqrt(d2));
+      if (d2 < r * r) {
+        float z = sqrt(r * r - d2);
+        float w = exp((z + k * 0.03 + float(j) * 0.004) * 55.0);
+        nacc += w * vec3(dv, z) / r;
+        wsum += w;
+      }
+    }
+  }
+  // cut the underside flat, the way fair-weather cumulus sits on its base
+  e = min(e, pw.y - base.y + 0.006);
+  if (e < 0.0 || wsum == 0.0) return col;
+  vec3 n = normalize(nacc / wsum);
+  // a high sun, up and to the left
+  float lit = smoothstep(-0.30, 0.70, dot(n, normalize(vec3(-0.5, 0.7, 0.5))));
+  float h = p.y - H;
+  vec3 c = mix(vec3(0.50, 0.62, 0.84), vec3(0.80, 0.88, 0.97), smoothstep(0.0, 0.5, lit));
+  c = mix(c, vec3(1.0, 0.99, 0.96), smoothstep(0.4, 1.0, lit));
+  c = mix(c, vec3(0.52, 0.63, 0.82), (1.0 - smoothstep(0.0, rmax * 1.2, rel.y)) * 0.55);
+  c = mix(c, skyGrad(0.0), haze * (1.0 - smoothstep(0.0, 0.12, h)));
+  c = mix(c, skyGrad(h / (1.0 - H)), 0.10);
+  return mix(col, c, smoothstep(0.0, 0.018, e));
+}
+// ring = 0.0 leaves the ring out, so the water mirrors only sky and cloud and not a dark disc
+vec3 sky(vec2 p, float ring){
+  float t = max(p.y - H, 0.0) / (1.0 - H);
+  vec3 col = skyGrad(t);
+  float ci = fbm(vec2(p.x * 3.0 + 5.0, p.y * 14.0 - p.x * 2.0));
+  ci = smoothstep(0.55, 0.85, ci) * smoothstep(0.14, 0.28, t) * (1.0 - smoothstep(0.45, 0.62, t));
+  col = mix(col, vec3(1.0), ci * 0.6);
+  col = cluster(col, p, vec2(0.50, H - 0.008), vec2(1.00, 0.035), 0.015, 0.030, 1.0, 0.70);
+  col = cluster(col, p, vec2(0.15, H - 0.015), vec2(0.28, 0.12), 0.030, 0.055, 2.0, 0.40);
+  col = cluster(col, p, vec2(0.86, H - 0.015), vec2(0.26, 0.22), 0.030, 0.060, 3.0, 0.35);
+  col = cluster(col, p, vec2(0.13, 0.53), vec2(0.15, 0.05), 0.018, 0.035, 5.0, 0.0);
+  if (ring < 0.5) return col;
+  // inside the ring: the other sky, deep night and crowded with stars
+  float d = length(p - C);
+  vec3 night = mix(vec3(0.02, 0.03, 0.17), vec3(0.13, 0.12, 0.42), fbm(p * 5.0 + 3.0));
+  night = mix(night, vec3(0.42, 0.26, 0.56), smoothstep(C.y, C.y - R, p.y) * 0.45);
+  night += stars(p + 3.3, 30.0, 0.45);
+  col = mix(col, night, 1.0 - smoothstep(R - 0.004, R + 0.004, d));
+  // the ring itself: weathered white paint, a little shade low on the right, a few chips
+  float e = abs(d - R);
+  col += vec3(1.0) * exp(-e * 38.0) * 0.22;
+  vec2 dir = (p - C) / max(d, 0.001);
+  vec3 paint = mix(vec3(0.99, 0.98, 0.94), vec3(0.74, 0.82, 0.94), smoothstep(-0.2, 1.0, dot(dir, vec2(0.6, -0.8))) * 0.7);
+  paint = mix(paint, vec3(0.66, 0.48, 0.34), smoothstep(0.66, 0.72, fbm(p * 42.0)) * 0.8);
+  col = mix(col, paint, 1.0 - smoothstep(0.014, 0.018, e));
+  return col;
+}
+vec3 water(vec2 p){
+  float dep = (H - p.y) / H;
+  float yy = 1.0 / (dep * 0.9 + 0.06);
+  float r1 = vnoise(vec2(p.x * 9.0, yy * 2.2)) - 0.5;
+  float r2 = vnoise(vec2(p.x * 26.0 + 3.0, yy * 7.0)) - 0.5;
+  vec2 q = vec2(p.x + (r1 * 0.014 + r2 * 0.008) * (0.3 + 2.0 * dep), H + (H - p.y) + r1 * 0.024 * dep);
+  q.y = max(q.y, H + 0.0005);
+  vec3 col = mix(sky(q, 0.0), vec3(0.30, 0.66, 0.92), 0.20 + 0.35 * smoothstep(0.0, 0.9, dep));
+  col *= mix(0.84, 1.0, smoothstep(0.0, 0.35, dep));
+  // the ring's pale reflection, drawn out into a soft column
+  col = mix(col, vec3(0.96, 0.98, 1.0), exp(-abs(p.x - C.x + r1 * 0.03) * 22.0) * exp(-dep * 2.2) * 0.5);
+  // thin broken lines of light lying across the surface
+  float row = yy * 1.1;
+  float line = 1.0 - smoothstep(0.02, 0.05, abs(fract(row) - 0.5));
+  float gap = smoothstep(0.30, 0.55, vnoise(vec2(p.x * 3.0 + floor(row) * 7.3, 2.0)));
+  return mix(col, vec3(0.97, 0.99, 1.0), line * gap * 0.85 * smoothstep(0.02, 0.15, dep));
+}
+void main(){
+  vec2 p = vUv;
+  vec3 col = p.y >= H ? sky(p, 1.0) : water(p);
+  vec2 v = vUv - 0.5;
+  col *= 1.0 - dot(v, v) * 0.25;
+  col += (hash(gl_FragCoord.xy * 0.731) - 0.5) * 0.022;
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+// Two of each size, so there is a spare if a cut goes wrong.
+[46, 38, 30, 46, 38, 30].forEach(function (mm) {
+  var f = document.getElementById('mark').content.cloneNode(true);
+  f.querySelector('.mark').style.setProperty('--d', mm + 'mm');
+  f.querySelector('figcaption').textContent = mm + ' mm';
+  document.getElementById('marks').appendChild(f);
+});
+// Paints the disc once at print resolution, then hands the browser a plain image so it prints reliably.
+(function () {
+  if (!window.THREE) return;
+  var SIZE = 1400, TILES = 4;   // 1400 px across 46 mm is about 770 dpi
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true }); } catch (e) { return; }
+  renderer.setPixelRatio(1);
+  renderer.setSize(SIZE, SIZE, false);
+  var scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: document.getElementById('sky').textContent
+  })));
+  var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  renderer.autoClear = false;
+  renderer.setScissorTest(true);
+  // small tiles keep each draw short, so a slow GPU does not drop the context
+  for (var ty = 0; ty < TILES; ty++) for (var tx = 0; tx < TILES; tx++) {
+    renderer.setScissor(tx * SIZE / TILES, ty * SIZE / TILES, SIZE / TILES, SIZE / TILES);
+    renderer.render(scene, camera);
+  }
+  renderer.domElement.toBlob(function (blob) {
+    if (blob) {
+      var url = URL.createObjectURL(blob);
+      document.querySelectorAll('.mark img').forEach(function (img) { img.src = url; });
+    }
+    renderer.dispose();
+  }, 'image/jpeg', 0.95);
+})();
+</script>
+</body>
+</html>

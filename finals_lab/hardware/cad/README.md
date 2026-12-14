@@ -27,6 +27,8 @@ The portrait active area measures 87.02 × 154.68 mm. The mask overlaps the nomi
 
 ## Assembling the door
 
+The CAD study includes the earlier servo latch. The installed door opens by hand. For the final build, skip the servo, bolt and latch switch and follow the [exhibit setup](../../docs/EXHIBIT_SETUP.md).
+
 ### Top rail and hardware fit
 
 The original separate lintel and cap reached 7.7 mm higher than the integrated head. The large opening in the back of the current frame provides access above the display. The matching rear cover closes it. The front face of the top rail is solid. [Rear close-up with the cover removed](single-frame/header-open.png)
@@ -75,4 +77,4 @@ Across 32 poses from latched to 85° open, the leaf, strike and tap trim cleared
 
 ## Before fixing the mounts
 
-Photograph the front and back of the actual display and check its visible border, mounting-hole centers, standoffs and connector projection. Provide model numbers or ruler photos of the servo with horn, latch switch, piezo, reed and magnet, distance sensor, mic and speaker. Final servo and switch retention, bolt travel and spring, hinge pin clearance, screen retainers, audio mounts and base fastening require these measurements. Verify the actual door swing against the ivy and threshold, scan the QR through the finished opening, and test access to the heatsink, cables and release with the scenic top in place. All current fits are digital.
+Photograph the front and back of the actual display and check its visible border, mounting-hole centers, standoffs and connector projection. Provide model numbers or ruler photos of the servo with horn, latch switch, piezo, reed and magnet, distance sensor, mic and speaker. Final servo and switch retention, bolt travel and spring, hinge pin clearance, screen retainers, audio mounts and base fastening require these measurements. Verify the actual door swing against the ivy and threshold, scan the QR through the finished opening, and test access to the heatsink, cables and release with the scenic top in place. These measurements describe the CAD study. See the [finished door](../../README.md#assembled-door) for the physical build.

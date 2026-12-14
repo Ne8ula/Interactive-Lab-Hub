@@ -1,6 +1,6 @@
 # Anywhere Door print checklist
 
-Print one of each of the 12 assembly parts at 100% scale in millimeters. The previous 13-part slice used **791 g** of Bambu PLA Matte White. Re-slice the current solid-top frame and magnet panel for updated totals. Use the linked ZIP for current STLs. Earlier pre-arranged plates and studio handoff files use the previous frame. A fresh 1 kg spool covers the estimated single-printer run. The water surface is poured separately into the printed deck.
+Print one of each of the 12 assembly parts at 100% scale in millimeters. The previous 13-part slice used **791 g** of Bambu PLA Matte White. Re-slice the current solid-top frame and magnet panel for updated totals. Use the linked ZIP for current STLs. A fresh 1 kg spool covers the estimated single-printer run. The water surface is poured separately into the printed deck.
 
 [Download the 12 assembly STLs](single-frame/door-fit-parts.zip) · [View the assembly reference](voxel-magic/assembly-reference.png)
 
@@ -24,6 +24,8 @@ Each time is for one part printed alone, including printer preparation. The list
 | [tap-panel-backing.stl](single-frame/tap-panel-backing.stl) | 1 | Broad face flat | 9 min | 9 min |
 
 ## Seven-plate print plan
+
+Earlier layout previews show the [frame](plate-3-door-frame.png), [leaf](plate-4-door-leaf.png), [back cover](plate-5-frame-back-cover.png), [pump house](plate-6-pump-house.png) and [small parts](plate-7-layout.png). Use the current STLs for slicing.
 
 | Plate | Parts | X1 Carbon | X1 |
 |---:|---|---:|---:|

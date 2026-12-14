@@ -18,7 +18,7 @@ For the Mac gallery and portable Pi film kit, see [Anywhere Door at school](SCHO
    $piLogin = 'ne8ula@vaultpi.local'
    ssh $piLogin 'mkdir -p ~/door-bench/models ~/door-bench/rooms'
    scp -r .\raspberry-pi\voice .\raspberry-pi\qr-cards "${piLogin}:door-bench/"
-   scp .\raspberry-pi\*.py .\docs\entrance-films\observatory.mp4 "${piLogin}:door-bench/"
+   scp .\raspberry-pi\*.py .\output\anywhere-door-films\joyful.mp4 "${piLogin}:door-bench/"
    ```
 
 3. On the **Pi**, use **64-bit Raspberry Pi OS** for the local model runtime (`uname -m` should print `aarch64`). Use the existing working Python environment. Install the following once while online, with enough free storage for the models and final films.
@@ -36,12 +36,12 @@ For the Mac gallery and portable Pi film kit, see [Anywhere Door at school](SCHO
 
    The final command exercises the cached sentence model. The classifier compares the answer with 24 short emotion descriptions and picks the closest. Mixed feelings can give different interpretations. Collect a few visitor-approved example sentences to tune the descriptions. Audio and transcripts stay in memory. [Vosk English model](https://alphacephei.com/vosk/models) · [FastEmbed supported models](https://qdrant.github.io/fastembed/examples/Supported_Models/)
 
-4. **Prepare a scannable bench keepsake.** The following example makes a GIF from the existing observatory film, hosts only the keepsakes folder on the lab network, and stages the rehearsal MP4. Run the server line in a second Pi terminal and leave it running during the phone test. Use a trusted lab network that allows the phone to reach the Pi. A hosted HTTPS GIF URL also works.
+4. **Prepare a scannable bench keepsake.** The following example makes a GIF from the existing joyful film, hosts only the keepsakes folder on the lab network, and stages the rehearsal MP4. Run the server line in a second Pi terminal and leave it running during the phone test. Use a trusted lab network that allows the phone to reach the Pi. A hosted HTTPS GIF URL also works.
 
    ```bash
    cd ~/door-bench
    mkdir -p keepsakes
-   ffmpeg -n -ss 14 -i observatory.mp4 -t 4 -vf 'fps=8,scale=240:-1' keepsakes/observatory.gif
+   ffmpeg -n -ss 26 -i joyful.mp4 -t 4 -vf 'fps=8,scale=240:-1' keepsakes/joyful.gif
    # In the second Pi terminal:
    python3 -m http.server 8090 --directory ~/door-bench/keepsakes
    ```
@@ -50,18 +50,18 @@ For the Mac gallery and portable Pi film kit, see [Anywhere Door at school](SCHO
 
    ```bash
    PI_IP=$(hostname -I | awk '{print $1}')
-   ~/door/bin/python prepare_room.py rehearsal observatory.mp4 "http://${PI_IP}:8090/observatory.gif" --out rehearsal
-   ~/door/bin/python exhibit.py --demo-clip rehearsal/rehearsal.mp4 --check-rooms
+   ~/door/bin/python prepare_room.py joyful joyful.mp4 "http://${PI_IP}:8090/joyful.gif" --out rehearsal
+   ~/door/bin/python exhibit.py --demo-clip rehearsal/joyful.mp4 --check-rooms
    ```
 
 5. **At the Pi desktop**, close other controllers and fully shut the door. On the glued build the magnet passes the reed just before the door seats. Test one complete opening and closing first (see below). Leave the retired servo and its motor supply disconnected. Run:
 
    ```bash
    cd ~/door-bench
-   ~/door/bin/python exhibit.py --reed-pass --demo-clip rehearsal/rehearsal.mp4
+   ~/door/bin/python exhibit.py --reed-pass --demo-clip rehearsal/joyful.mp4
    ```
 
-   This uses the real distance sensor, microphone, classifier, piezo, reed and screen. Every label plays the observatory animation during setup. For the Fusion HAT+ with SunFounder audio setup, test the prompt on the Pi with `fusion_hat speaker enable && aplay -D hat ~/door-bench/voice/invite-fb17ec12208a.wav`. Once you hear it, add `--speaker hat --mic hat` to the launch command. If playback fails during a visit, the controller still attempts microphone capture after the double knock. Say your sentence when the terminal prints `Listening for your sentence (up to 8 seconds).`
+   This uses the real distance sensor, microphone, classifier, piezo, reed and screen. Every label plays the joyful animation during setup. For the Fusion HAT+ with SunFounder audio setup, test the prompt on the Pi with `fusion_hat speaker enable && aplay -D hat ~/door-bench/voice/invite-fb17ec12208a.wav`. Once you hear it, add `--speaker hat --mic hat` to the launch command. If playback fails during a visit, the controller still attempts microphone capture after the double knock. Say your sentence when the terminal prints `Listening for your sentence (up to 8 seconds).`
 
    If the standalone speaker test works but the exhibit reports `Device or resource busy` on `hat`, type `q` to quit. Test the greeting through the desktop audio server from the same Pi terminal:
 
@@ -92,14 +92,14 @@ ssh $piLogin 'mkdir -p ~/door-bench'
 $scripts = (Get-ChildItem .\raspberry-pi\*.py).FullName
 scp -r .\raspberry-pi\voice .\raspberry-pi\qr-cards "${piLogin}:door-bench/"
 scp $scripts "${piLogin}:door-bench/"
-scp -r .\output\anywhere-door-films .\output\anywhere-door-keepsakes "${piLogin}:door-bench/"
+scp -r .\output\anywhere-door-films .\output\atlas-school-pi\keepsakes "${piLogin}:door-bench/"
 ```
 
 **Pi desktop, terminal 1**. Leave this running while testing the QR codes:
 
 ```bash
 cd ~/door-bench
-python3 -m http.server 8090 --directory anywhere-door-keepsakes
+python3 -m http.server 8090 --directory keepsakes
 ```
 
 **Pi desktop, terminal 2**. These commands assume the audio, classifier and speech model from setup steps 3–5 are installed. Use the Pi's phone-reachable Wi-Fi address. If `hostname -I` lists multiple addresses, set `PI_IP` to the one you can open on the phone. Open the printed link before staging.
@@ -118,7 +118,7 @@ test_rooms="rooms-lan-${PI_IP}"
   set -e
   for film in anywhere-door-films/*.mp4; do
     label=$(basename "$film" .mp4)
-    test -s "anywhere-door-keepsakes/$label.gif"
+    test -s "keepsakes/$label.gif"
     ~/door/bin/python prepare_room.py "$label" "$film" "http://${PI_IP}:8090/$label.gif" --out "$test_rooms"
   done
   ~/door/bin/python exhibit.py --rooms "$test_rooms" --check-rooms
