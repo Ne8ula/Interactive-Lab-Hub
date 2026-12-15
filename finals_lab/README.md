@@ -1,5 +1,7 @@
 # Anywhere Door: Interactive Lab Final Project
 
+Member: Alex Xiong (hx329)
+
 A weathered miniature door inspired by Doraemon's Anywhere Door and the movie Suzume. Come within 300 mm and the door invites you to knock. Two knocks start a conversation about how you feel. The Pi selects a room, tells you when to open the door, and plays the loading animation and room reveal as you open it by hand.
 
 <img src="docs/demo-evidence/finished-door.jpg" width="340" alt="The finished door: a white six-panel printed door with painted rust and ivy, standing at the back of a tray of blue resin water, with the distance sensor mounted on top of the frame.">
