@@ -2,7 +2,7 @@
 
 Member: Alex Xiong (hx329)
 
-AI Disclosure: I used AI fully to code the scene generation sequence, directly porting it from my independent research from Professor Jose Sanchez. I also used AI with thorough debugging, logging scripts, hardware troubleshooting, sensor setup visual guides and organizing all of the logging data to present under the README.md. I also used GPT and Claude Code to ensure my build could be successfully ported offline and exhibited after I failed to do so on Demo Day. 
+AI Disclosure: I used AI fully to code the scene generation sequence, directly porting it from my independent research from Professor Jose Sanchez. I also used AI with thorough debugging, logging scripts, hardware troubleshooting, sensor setup visual guides and organizing all of the logging data to present under the README.md. Finally, I used GPT and Claude Code to ensure my build could be successfully ported offline and exhibited after I failed to do so on Demo Day. 
 
 A weathered miniature door inspired by Doraemon's Anywhere Door and the movie Suzume. Come within 300 mm and the door invites you to knock. Two knocks start a conversation about how you feel. The Pi selects a room, tells you when to open the door, and plays the loading animation and room reveal as you open it by hand.
 
